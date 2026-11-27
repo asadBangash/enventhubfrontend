@@ -1,0 +1,272 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --color-navy: #0f1f3d;
+  --color-navy-light: #1a3260;
+  --color-accent: #4f8ef7;
+  --color-accent-hover: #3a7ae8;
+  --font-sans: 'Manrope', 'Inter', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Manrope', 'Inter', sans-serif;
+  background: #ffffff;
+  color: #0f1f3d;
+}
+
+.hero-cinematic {
+  animation: hero-cinematic-pan 18s ease-in-out infinite alternate;
+  transform-origin: center;
+  will-change: transform;
+}
+
+@keyframes hero-cinematic-pan {
+  0% {
+    transform: scale(1.03) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.12) translate3d(-1.5%, -1%, 0);
+  }
+}
+
+.hero-light-orb {
+  position: absolute;
+  display: block;
+  border-radius: 9999px;
+  filter: blur(10px);
+  mix-blend-mode: screen;
+  opacity: 0.35;
+  will-change: transform, opacity;
+}
+
+.hero-light-orb-gold {
+  width: 22rem;
+  height: 22rem;
+  right: 5%;
+  top: -18%;
+  background: radial-gradient(circle, rgb(224 182 111 / 70%) 0%, rgb(200 148 69 / 22%) 38%, transparent 72%);
+  animation: hero-light-drift-one 9s ease-in-out infinite alternate;
+}
+
+.hero-light-orb-cream {
+  width: 17rem;
+  height: 17rem;
+  right: 32%;
+  bottom: -26%;
+  background: radial-gradient(circle, rgb(255 247 232 / 62%) 0%, rgb(224 182 111 / 16%) 42%, transparent 72%);
+  animation: hero-light-drift-two 11s ease-in-out infinite alternate;
+}
+
+.hero-light-orb-mint {
+  width: 15rem;
+  height: 15rem;
+  left: 38%;
+  top: 6%;
+  background: radial-gradient(circle, rgb(158 232 215 / 42%) 0%, rgb(158 232 215 / 10%) 42%, transparent 72%);
+  animation: hero-light-drift-three 13s ease-in-out infinite alternate;
+}
+
+.hero-light-sweep {
+  position: absolute;
+  top: -65%;
+  left: -30%;
+  width: 32%;
+  height: 230%;
+  background: linear-gradient(90deg, transparent, rgb(255 247 232 / 13%), transparent);
+  filter: blur(16px);
+  transform: rotate(16deg);
+  animation: hero-light-sweep 10s ease-in-out infinite;
+}
+
+@keyframes hero-light-drift-one {
+  from {
+    opacity: 0.2;
+    transform: translate3d(0, 0, 0) scale(0.9);
+  }
+  to {
+    opacity: 0.48;
+    transform: translate3d(-3rem, 2.5rem, 0) scale(1.12);
+  }
+}
+
+@keyframes hero-light-drift-two {
+  from {
+    opacity: 0.18;
+    transform: translate3d(0, 0, 0) scale(0.88);
+  }
+  to {
+    opacity: 0.4;
+    transform: translate3d(3.5rem, -2rem, 0) scale(1.08);
+  }
+}
+
+@keyframes hero-light-drift-three {
+  from {
+    opacity: 0.12;
+    transform: translate3d(-1rem, 1rem, 0);
+  }
+  to {
+    opacity: 0.32;
+    transform: translate3d(2.5rem, 3rem, 0);
+  }
+}
+
+@keyframes hero-light-sweep {
+  0%,
+  16% {
+    opacity: 0;
+    transform: translateX(0) rotate(16deg);
+  }
+  34% {
+    opacity: 0.8;
+  }
+  58%,
+  100% {
+    opacity: 0;
+    transform: translateX(430%) rotate(16deg);
+  }
+}
+
+.hero-firework {
+  position: absolute;
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 9999px;
+  color: #f3d49b;
+  opacity: 0;
+  box-shadow:
+    0 -3.8rem 0 -0.05rem currentColor,
+    2.7rem -2.7rem 0 -0.05rem currentColor,
+    3.8rem 0 0 -0.05rem currentColor,
+    2.7rem 2.7rem 0 -0.05rem currentColor,
+    0 3.8rem 0 -0.05rem currentColor,
+    -2.7rem 2.7rem 0 -0.05rem currentColor,
+    -3.8rem 0 0 -0.05rem currentColor,
+    -2.7rem -2.7rem 0 -0.05rem currentColor,
+    1.45rem -3.45rem 0 -0.1rem #fff7e8,
+    3.45rem -1.45rem 0 -0.1rem #fff7e8,
+    3.45rem 1.45rem 0 -0.1rem #fff7e8,
+    1.45rem 3.45rem 0 -0.1rem #fff7e8,
+    -1.45rem 3.45rem 0 -0.1rem #fff7e8,
+    -3.45rem 1.45rem 0 -0.1rem #fff7e8,
+    -3.45rem -1.45rem 0 -0.1rem #fff7e8,
+    -1.45rem -3.45rem 0 -0.1rem #fff7e8;
+  animation: hero-firework-burst 5.6s cubic-bezier(0.2, 0.75, 0.3, 1) infinite;
+}
+
+.hero-firework::after {
+  content: '';
+  position: absolute;
+  inset: -0.35rem;
+  border: 1px solid rgb(255 255 255 / 55%);
+  border-radius: 9999px;
+  animation: hero-firework-ring 5.6s ease-out infinite;
+}
+
+.hero-firework-one {
+  top: 24%;
+  right: 13%;
+}
+
+.hero-firework-two {
+  top: 58%;
+  right: 32%;
+  color: #9ee8d7;
+  animation-delay: 1.7s;
+}
+
+.hero-firework-two::after {
+  animation-delay: 1.7s;
+}
+
+.hero-firework-three {
+  top: 18%;
+  right: 42%;
+  color: #f6ead1;
+  animation-delay: 3.2s;
+}
+
+.hero-firework-three::after {
+  animation-delay: 3.2s;
+}
+
+.hero-firework-four {
+  top: 70%;
+  right: 8%;
+  color: #e0b66f;
+  animation-delay: 4.35s;
+}
+
+.hero-firework-four::after {
+  animation-delay: 4.35s;
+}
+
+@keyframes hero-firework-burst {
+  0%,
+  12% {
+    opacity: 0;
+    transform: scale(0.08);
+  }
+  16% {
+    opacity: 0.95;
+  }
+  29% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes hero-firework-ring {
+  0%,
+  12% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  16% {
+    opacity: 0.7;
+  }
+  28%,
+  100% {
+    opacity: 0;
+    transform: scale(5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-cinematic {
+    animation: none;
+    transform: scale(1.04);
+  }
+
+  .hero-fireworks {
+    display: none;
+  }
+
+  .hero-ambient-lights {
+    display: none;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
