@@ -6,6 +6,13 @@
   --color-navy-light: #1a3260;
   --color-accent: #4f8ef7;
   --color-accent-hover: #3a7ae8;
+  --color-eh-primary: #0866f5;
+  --color-eh-secondary: #168bff;
+  --color-eh-navy: #071b45;
+  --color-eh-navy-deep: #0b1f49;
+  --color-eh-surface: #eaf2ff;
+  --color-eh-text: #142b50;
+  --color-eh-muted: #71829f;
   --font-sans: 'Manrope', 'Inter', sans-serif;
 }
 
@@ -20,7 +27,89 @@ html {
 body {
   font-family: 'Manrope', 'Inter', sans-serif;
   background: #ffffff;
-  color: #0f1f3d;
+  color: #142b50;
+}
+
+/* EventHub marketing layout utilities (homepage + public shell) */
+.eh-page {
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: clamp(1rem, 5vw, 5rem);
+  padding-right: clamp(1rem, 5vw, 5rem);
+}
+
+.eh-gradient-primary {
+  background: linear-gradient(110deg, #075cf5 0%, #168bff 100%);
+}
+
+.eh-gradient-hero {
+  background: linear-gradient(120deg, #06183d 0%, #082b68 55%, #075cf5 100%);
+}
+
+.eh-btn-primary {
+  background: linear-gradient(110deg, #075cf5 0%, #168bff 100%);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 28px -10px rgb(8 102 245 / 45%);
+  transition:
+    filter 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.eh-btn-primary:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 14px 32px -10px rgb(8 102 245 / 52%);
+}
+
+.eh-btn-secondary {
+  background: #ffffff;
+  color: #071b45;
+  font-weight: 600;
+  border-radius: 0.75rem;
+  border: 1px solid rgb(8 102 245 / 22%);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.eh-btn-secondary:hover {
+  background: #eaf2ff;
+  border-color: rgb(8 102 245 / 35%);
+  color: #0866f5;
+}
+
+.eh-field {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.875rem;
+  border: 1px solid #dce6f5;
+  background: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #142b50;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.eh-field:focus {
+  outline: none;
+  border-color: #0866f5;
+  box-shadow: 0 0 0 3px rgb(8 102 245 / 18%);
+}
+
+.eh-glass-card {
+  border-radius: 1.375rem;
+  border: 1px solid rgb(118 168 255 / 28%);
+  background: linear-gradient(145deg, rgb(7 27 69 / 72%) 0%, rgb(11 31 73 / 58%) 100%);
+  backdrop-filter: blur(18px);
+  box-shadow:
+    0 24px 48px -20px rgb(0 0 0 / 55%),
+    inset 0 1px 0 rgb(255 255 255 / 8%);
 }
 
 .hero-cinematic {
@@ -53,7 +142,7 @@ body {
   height: 22rem;
   right: 5%;
   top: -18%;
-  background: radial-gradient(circle, rgb(224 182 111 / 70%) 0%, rgb(200 148 69 / 22%) 38%, transparent 72%);
+  background: radial-gradient(circle, rgb(22 139 255 / 55%) 0%, rgb(8 102 245 / 20%) 38%, transparent 72%);
   animation: hero-light-drift-one 9s ease-in-out infinite alternate;
 }
 
@@ -62,7 +151,7 @@ body {
   height: 17rem;
   right: 32%;
   bottom: -26%;
-  background: radial-gradient(circle, rgb(255 247 232 / 62%) 0%, rgb(224 182 111 / 16%) 42%, transparent 72%);
+  background: radial-gradient(circle, rgb(186 214 255 / 52%) 0%, rgb(8 102 245 / 14%) 42%, transparent 72%);
   animation: hero-light-drift-two 11s ease-in-out infinite alternate;
 }
 
@@ -71,7 +160,7 @@ body {
   height: 15rem;
   left: 38%;
   top: 6%;
-  background: radial-gradient(circle, rgb(158 232 215 / 42%) 0%, rgb(158 232 215 / 10%) 42%, transparent 72%);
+  background: radial-gradient(circle, rgb(91 175 255 / 38%) 0%, rgb(8 102 245 / 10%) 42%, transparent 72%);
   animation: hero-light-drift-three 13s ease-in-out infinite alternate;
 }
 
@@ -81,7 +170,7 @@ body {
   left: -30%;
   width: 32%;
   height: 230%;
-  background: linear-gradient(90deg, transparent, rgb(255 247 232 / 13%), transparent);
+  background: linear-gradient(90deg, transparent, rgb(186 214 255 / 14%), transparent);
   filter: blur(16px);
   transform: rotate(16deg);
   animation: hero-light-sweep 10s ease-in-out infinite;
@@ -141,7 +230,7 @@ body {
   width: 0.3rem;
   height: 0.3rem;
   border-radius: 9999px;
-  color: #f3d49b;
+  color: #7ec0ff;
   opacity: 0;
   box-shadow:
     0 -3.8rem 0 -0.05rem currentColor,
@@ -180,7 +269,7 @@ body {
 .hero-firework-two {
   top: 58%;
   right: 32%;
-  color: #9ee8d7;
+  color: #a8d4ff;
   animation-delay: 1.7s;
 }
 
@@ -191,7 +280,7 @@ body {
 .hero-firework-three {
   top: 18%;
   right: 42%;
-  color: #f6ead1;
+  color: #d4e8ff;
   animation-delay: 3.2s;
 }
 
@@ -202,7 +291,7 @@ body {
 .hero-firework-four {
   top: 70%;
   right: 8%;
-  color: #e0b66f;
+  color: #5bafff;
   animation-delay: 4.35s;
 }
 
