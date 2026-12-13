@@ -15,7 +15,7 @@ export default function SellerServices() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-extrabold text-[#0f1f3d]">My Services</h1>
-        <button onClick={() => nav('/seller/services/new')} className="text-sm font-bold bg-emerald-500 text-white px-4 py-2 rounded-xl hover:bg-emerald-600 transition-colors">+ Add Service</button>
+        <button onClick={() => nav('/seller/services/new')} className="text-sm font-bold eh-btn-provider text-white px-4 py-2 rounded-xl hover:brightness-110 transition-colors">+ Add Service</button>
       </div>
 
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
@@ -23,7 +23,7 @@ export default function SellerServices() {
         {services.map((svc) => (
           <div key={svc.id} className="bg-white rounded-2xl border border-slate-100 p-6 hover:shadow-md transition-shadow">
             <div className="flex items-start justify-between mb-3">
-              <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${svc.status === 'APPROVED' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>{svc.status === 'APPROVED' ? 'Active' : svc.status === 'DRAFT' ? 'Draft' : 'Pending review'}</span>
+              <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${svc.status === 'APPROVED' ? 'bg-[#edf5f0] text-[#0a5c3e]' : 'bg-slate-100 text-slate-500'}`}>{svc.status === 'APPROVED' ? 'Active' : svc.status === 'DRAFT' ? 'Draft' : 'Pending review'}</span>
               <div className="flex gap-1">
                 <button onClick={() => nav(`/seller/services/${svc.id}/edit`)} className="text-xs text-[#c89445] hover:underline font-semibold">Edit</button>
                 <span className="text-slate-200">Â·</span>
@@ -40,9 +40,9 @@ export default function SellerServices() {
         ))}
 
         {/* Add service CTA */}
-        <div onClick={() => nav('/seller/services/new')} className="bg-white rounded-2xl border-2 border-dashed border-slate-200 p-6 flex flex-col items-center justify-center text-center hover:border-emerald-400 transition-colors cursor-pointer group">
-          <div className="w-12 h-12 rounded-xl bg-slate-100 group-hover:bg-emerald-50 flex items-center justify-center text-2xl mb-3 transition-colors">+</div>
-          <div className="font-bold text-slate-500 group-hover:text-emerald-600 text-sm transition-colors">Add New Service</div>
+        <div onClick={() => nav('/seller/services/new')} className="bg-white rounded-2xl border-2 border-dashed border-slate-200 p-6 flex flex-col items-center justify-center text-center hover:border-[#c89445]/45 transition-colors cursor-pointer group">
+          <div className="w-12 h-12 rounded-xl bg-slate-100 group-hover:bg-[#edf5f0] flex items-center justify-center text-2xl mb-3 transition-colors">+</div>
+          <div className="font-bold text-slate-500 group-hover:text-[#0a5c3e] text-sm transition-colors">Add New Service</div>
         </div>
       </div>
       <Modal open={Boolean(deleting)} title="Delete service" confirmLabel="Delete Service" tone="danger" onClose={() => setDeleting(null)} onConfirm={() => void remove()}>

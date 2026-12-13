@@ -47,7 +47,7 @@ export default function SellerBookings() {
       <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden">
         <div className="flex border-b border-slate-100 overflow-x-auto">
           {TABS.map((t) => (
-            <button key={t.key} onClick={() => setTab(t.key)} className={`flex-1 min-w-[100px] py-3.5 text-xs sm:text-sm font-semibold ${tab === t.key ? 'text-emerald-600 border-b-2 border-emerald-500' : 'text-slate-500'}`}>{t.label}</button>
+            <button key={t.key} onClick={() => setTab(t.key)} className={`flex-1 min-w-[100px] py-3.5 text-xs sm:text-sm font-semibold ${tab === t.key ? 'text-[#0a5c3e] border-b-2 border-[#0a5c3e]' : 'text-slate-500'}`}>{t.label}</button>
           ))}
         </div>
         <div className="p-4 space-y-3">
@@ -60,13 +60,13 @@ export default function SellerBookings() {
                   <div className="font-semibold text-sm text-[#0f1f3d]">#{b.id} · {b.listing?.title || 'Booking'}</div>
                   <div className="text-xs text-slate-500">{b.buyer?.name} · {b.eventDate ? new Date(b.eventDate).toLocaleDateString() : 'No date'} · {b.currency} {Number(b.amount).toLocaleString()}</div>
                   {b.status === 'COMPLETED' && (
-                    <p className={`text-xs mt-1 font-semibold ${paid ? 'text-emerald-600' : 'text-amber-600'}`}>
+                    <p className={`text-xs mt-1 font-semibold ${paid ? 'text-[#0a5c3e]' : 'text-amber-600'}`}>
                       {paid ? 'Organizer paid — earnings available' : 'Waiting for organizer payment'}
                     </p>
                   )}
                 </div>
                 {next && (
-                  <button disabled={busyId === b.id} onClick={() => void advance(b, next.status)} className="text-xs font-bold bg-emerald-500 text-white px-4 py-2 rounded-lg disabled:opacity-60">{busyId === b.id ? 'Saving…' : next.label}</button>
+                  <button disabled={busyId === b.id} onClick={() => void advance(b, next.status)} className="text-xs font-bold eh-btn-provider text-white px-4 py-2 rounded-lg disabled:opacity-60">{busyId === b.id ? 'Saving…' : next.label}</button>
                 )}
               </div>
             );

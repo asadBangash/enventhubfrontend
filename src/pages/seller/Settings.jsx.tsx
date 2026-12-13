@@ -7,7 +7,7 @@ export default function SellerSettings() {
       <PaymentSettingsPanel role="seller" />
       <SettingsPage
         title="Provider Settings"
-        accent="emerald"
+        accent="blue"
         groups={[
           { title: 'Business Settings', fields: ['Business Information', 'Business Category', 'Location', 'Business Hours'] },
           { title: 'Account', fields: ['Name', 'Email', 'Phone', 'Password'] },

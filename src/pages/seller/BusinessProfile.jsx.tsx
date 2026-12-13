@@ -12,7 +12,7 @@ export default function BusinessProfile() {
     <div className="space-y-6 max-w-5xl">
       <div className="flex items-center justify-between">
         <div><h1 className="text-2xl font-extrabold text-[#0f1f3d]">Business Profile</h1><p className="text-sm text-slate-500 mt-1">Present your experience, services, and availability to customers.</p></div>
-        {saved && <span className="text-emerald-600 text-sm font-semibold">✓ Changes saved</span>}
+        {saved && <span className="text-[#0a5c3e] text-sm font-semibold">✓ Changes saved</span>}
       </div>
 
       <div className="grid sm:grid-cols-4 gap-4">
@@ -30,7 +30,7 @@ export default function BusinessProfile() {
           <div className="-mt-8 flex items-end gap-4">
             <div className="w-16 h-16 rounded-2xl bg-[#c89445] border-4 border-white flex items-center justify-center text-white text-xl font-extrabold shadow-md">L</div>
             <button className="mb-1 text-xs text-[#c89445] font-semibold border border-[#c89445]/30 px-3 py-1 rounded-lg hover:bg-[#c89445]/5 transition-colors">Change Logo</button>
-            <span className="mb-1 ml-auto text-xs bg-emerald-50 text-emerald-600 font-bold px-3 py-1 rounded-full">✓ Verified</span>
+            <span className="mb-1 ml-auto text-xs bg-[#edf5f0] text-[#0a5c3e] font-bold px-3 py-1 rounded-full">✓ Verified</span>
           </div>
         </div>
       </div>
@@ -38,41 +38,41 @@ export default function BusinessProfile() {
       <div className="bg-white rounded-2xl border border-slate-100 p-6 space-y-5">
         <h2 className="font-bold text-[#0f1f3d]">Business Information</h2>
         <div className="grid sm:grid-cols-2 gap-4">
-          <div className="sm:col-span-2"><label className="block text-sm font-semibold text-[#0f1f3d] mb-1.5">Business Name</label><input value={form.businessName} onChange={set('businessName')} className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" /></div>
-          <div><label className="block text-sm font-semibold text-[#0f1f3d] mb-1.5">Owner Name</label><input defaultValue="Muhammad Ali" className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" /></div>
-          <div><label className="block text-sm font-semibold text-[#0f1f3d] mb-1.5">Business Category</label><input defaultValue="Photography & Videography" className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" /></div>
-          <div className="sm:col-span-2"><label className="block text-sm font-semibold text-[#0f1f3d] mb-1.5">Business Description</label><textarea rows={3} value={form.description} onChange={set('description')} className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none" /></div>
-          <div><label className="block text-sm font-semibold text-[#0f1f3d] mb-1.5">Phone</label><input value={form.phone} onChange={set('phone')} className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" /></div>
-          <div><label className="block text-sm font-semibold text-[#0f1f3d] mb-1.5">Email</label><input defaultValue="info@lenslightstudio.pk" className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" /></div>
+          <div className="sm:col-span-2"><label className="block text-sm font-semibold text-[#0f1f3d] mb-1.5">Business Name</label><input value={form.businessName} onChange={set('businessName')} className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#c89445]" /></div>
+          <div><label className="block text-sm font-semibold text-[#0f1f3d] mb-1.5">Owner Name</label><input defaultValue="Muhammad Ali" className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#c89445]" /></div>
+          <div><label className="block text-sm font-semibold text-[#0f1f3d] mb-1.5">Business Category</label><input defaultValue="Photography & Videography" className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#c89445]" /></div>
+          <div className="sm:col-span-2"><label className="block text-sm font-semibold text-[#0f1f3d] mb-1.5">Business Description</label><textarea rows={3} value={form.description} onChange={set('description')} className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#c89445] resize-none" /></div>
+          <div><label className="block text-sm font-semibold text-[#0f1f3d] mb-1.5">Phone</label><input value={form.phone} onChange={set('phone')} className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#c89445]" /></div>
+          <div><label className="block text-sm font-semibold text-[#0f1f3d] mb-1.5">Email</label><input defaultValue="info@lenslightstudio.pk" className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#c89445]" /></div>
           <div><label className="block text-sm font-semibold text-[#0f1f3d] mb-1.5">City</label>
-            <select value={form.location} onChange={set('location')} className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <select value={form.location} onChange={set('location')} className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#c89445]">
               <option value="">Select city</option><option>Lahore</option>
               {['Karachi', 'Islamabad', 'Peshawar'].map((c) => <option key={c}>{c}</option>)}
             </select>
           </div>
           <div><label className="block text-sm font-semibold text-[#0f1f3d] mb-1.5">Experience</label>
-            <select className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <select className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#c89445]">
               <option>8–10 years</option>
             </select>
           </div>
-          <div className="sm:col-span-2"><label className="block text-sm font-semibold text-[#0f1f3d] mb-1.5">Website</label><input value={form.website} onChange={set('website')} className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" /></div>
+          <div className="sm:col-span-2"><label className="block text-sm font-semibold text-[#0f1f3d] mb-1.5">Website</label><input value={form.website} onChange={set('website')} className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#c89445]" /></div>
         </div>
-        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}<button onClick={() => void save()} className="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-6 py-3 rounded-xl text-sm transition-colors">Save Changes</button>
+        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}<button onClick={() => void save()} className="eh-btn-provider hover:brightness-110 text-white font-bold px-6 py-3 rounded-xl text-sm transition-colors">Save Changes</button>
       </div>
 
       <div className="grid lg:grid-cols-2 gap-6">
         <section className="bg-white rounded-2xl border border-slate-100 p-6">
-          <div className="flex items-center justify-between mb-5"><h2 className="font-extrabold text-[#0f1f3d]">Portfolio</h2><button className="text-xs font-bold text-emerald-600">Manage Portfolio</button></div>
+          <div className="flex items-center justify-between mb-5"><h2 className="font-extrabold text-[#0f1f3d]">Portfolio</h2><button className="text-xs font-bold text-[#0a5c3e]">Manage Portfolio</button></div>
           <div className="grid grid-cols-3 gap-3">
             {['photo-1519225421980-715cb0215aed', 'photo-1511285560929-80b456fea0bc', 'photo-1606216794074-735e91aa2c92'].map((photo) => <img key={photo} src={`https://images.unsplash.com/${photo}?w=300&h=220&fit=crop`} alt="Event portfolio" className="w-full h-28 object-cover rounded-xl" />)}
           </div>
         </section>
         <section className="bg-white rounded-2xl border border-slate-100 p-6">
-          <div className="flex items-center justify-between mb-5"><h2 className="font-extrabold text-[#0f1f3d]">Services</h2><button className="text-xs font-bold text-emerald-600">Manage Services</button></div>
-          {['Wedding Photography', 'Corporate Videography', 'Private Event Coverage'].map((service) => <div key={service} className="flex items-center justify-between py-3 border-b border-slate-100 last:border-0"><span className="text-sm font-semibold text-slate-700">{service}</span><span className="text-xs text-emerald-600 font-bold">Active</span></div>)}
+          <div className="flex items-center justify-between mb-5"><h2 className="font-extrabold text-[#0f1f3d]">Services</h2><button className="text-xs font-bold text-[#0a5c3e]">Manage Services</button></div>
+          {['Wedding Photography', 'Corporate Videography', 'Private Event Coverage'].map((service) => <div key={service} className="flex items-center justify-between py-3 border-b border-slate-100 last:border-0"><span className="text-sm font-semibold text-slate-700">{service}</span><span className="text-xs text-[#0a5c3e] font-bold">Active</span></div>)}
         </section>
         <section className="bg-white rounded-2xl border border-slate-100 p-6">
-          <div className="flex items-center justify-between mb-5"><h2 className="font-extrabold text-[#0f1f3d]">Availability</h2><button className="text-xs font-bold text-emerald-600">Manage Availability</button></div>
+          <div className="flex items-center justify-between mb-5"><h2 className="font-extrabold text-[#0f1f3d]">Availability</h2><button className="text-xs font-bold text-[#0a5c3e]">Manage Availability</button></div>
           <p className="text-sm text-slate-600">Accepting bookings for the next 90 days</p><p className="text-xs text-slate-400 mt-2">Typically responds within 2 hours</p>
         </section>
         <section className="bg-white rounded-2xl border border-slate-100 p-6">

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../../auth/AuthProvider';
+import EventHubLogo from '../../components/EventHubLogo';
 
 const STEPS = ['Personal Info', 'Account Setup', 'Review'];
 
@@ -39,9 +40,8 @@ export default function OrganizerSignup() {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center px-4 py-12">
-      <Link to="/" className="flex items-center gap-2 mb-8">
-        <div className="w-8 h-8 rounded-lg bg-[#0f1f3d] flex items-center justify-center"><span className="text-white text-sm font-bold">E</span></div>
-        <span className="text-[#0f1f3d] font-extrabold text-lg">EventHub</span>
+      <Link to="/" className="mb-8" aria-label="EventHub home">
+        <EventHubLogo iconClass="w-14 h-14" />
       </Link>
 
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg p-8">

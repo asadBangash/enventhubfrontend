@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router';
+import EventHubLogo from '../components/EventHubLogo';
 import Icon, { type IconName } from '../components/Icon';
 
 const SIDEBAR_LINKS: { label: string; href: string; icon: IconName }[] = [
@@ -27,11 +28,10 @@ export default function BuyerLayout() {
     <div className="min-h-screen bg-slate-50 flex">
       {/* Sidebar */}
       <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#102c2a] flex flex-col transition-transform duration-200 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}>
-        <div className="flex items-center gap-2 px-6 py-5 border-b border-white/10">
-          <div className="w-7 h-7 rounded-lg bg-[#c89445] flex items-center justify-center">
-            <span className="text-white text-xs font-bold">E</span>
-          </div>
-          <span className="text-white font-extrabold text-base">EventHub</span>
+        <div className="flex items-center gap-2 px-5 py-5 border-b border-white/10">
+          <Link to="/buyer" className="min-w-0 flex-1">
+            <EventHubLogo iconClass="w-10 h-10" />
+          </Link>
           <button className="ml-auto lg:hidden text-white/60 hover:text-white" onClick={() => setSidebarOpen(false)}>✕</button>
         </div>
 

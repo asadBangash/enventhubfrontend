@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useAuth } from '../../auth/AuthProvider';
+import EventHubLogo from '../../components/EventHubLogo';
 
 export default function AdminLogin() {
   const nav = useNavigate();
@@ -19,9 +20,7 @@ export default function AdminLogin() {
     <div className="min-h-screen bg-[#081b1a] flex items-center justify-center px-4">
       <div className="bg-[#102c2a] border border-white/10 rounded-2xl p-8 w-full max-w-sm shadow-2xl">
         <div className="flex justify-center mb-6">
-          <div className="w-12 h-12 rounded-2xl eh-gradient-primary flex items-center justify-center">
-            <span className="text-white font-extrabold text-lg">E</span>
-          </div>
+          <EventHubLogo iconClass="w-16 h-16" />
         </div>
         <h1 className="text-xl font-extrabold text-white text-center mb-1">Admin Portal</h1>
         <p className="text-slate-400 text-sm text-center mb-6">EventHub Administration</p>

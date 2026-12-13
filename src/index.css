@@ -15,6 +15,9 @@
   --color-eh-text: #0f1f3d;
   --color-eh-muted: #64748b;
   --color-eh-accent: #a56f27;
+  --color-eh-provider: #0a5c3e;
+  --color-eh-provider-deep: #053d2a;
+  --color-eh-provider-hover: #084f34;
   --font-sans: 'Manrope', 'Inter', sans-serif;
 }
 
@@ -82,6 +85,31 @@ body {
   background: #f7f5f0;
   border-color: rgb(200 148 69 / 45%);
   color: #a56f27;
+}
+
+/* Provider portal (forest green + gold — matches circular logo) */
+.eh-provider-sidebar {
+  background: linear-gradient(180deg, #053d2a 0%, #0a5238 52%, #0b5c40 100%);
+}
+
+.eh-btn-provider {
+  background: linear-gradient(110deg, #084f34 0%, #0a5c3e 50%, #0d7049 100%);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 24px -10px rgb(10 92 62 / 40%);
+  transition:
+    filter 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.eh-btn-provider:hover {
+  filter: brightness(1.06);
+}
+
+.eh-provider-nav-active {
+  background: linear-gradient(110deg, #b8863d 0%, #c89445 100%);
+  color: #ffffff;
 }
 
 .eh-field {

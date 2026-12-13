@@ -57,7 +57,7 @@ export default function Earnings() {
     <div className="space-y-6">
       <h1 className="text-2xl font-extrabold text-[#0f1f3d]">Earnings</h1>
       {error && <p className="text-sm text-red-600">{error}</p>}
-      {notice && <p className="text-sm text-emerald-700">{notice}</p>}
+      {notice && <p className="text-sm text-[#0a5c3e]">{notice}</p>}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
@@ -87,7 +87,7 @@ export default function Earnings() {
               {payoutMethods.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
             </select>
           </label>
-          <button type="button" onClick={() => void requestPayout()} className="bg-emerald-500 text-white font-bold px-5 py-2.5 rounded-xl text-sm">Submit request</button>
+          <button type="button" onClick={() => void requestPayout()} className="eh-btn-provider text-white font-bold px-5 py-2.5 rounded-xl text-sm">Submit request</button>
         </div>
       </div>
 
@@ -108,7 +108,7 @@ export default function Earnings() {
                 <td className="px-5 py-3">{t.service || '—'}</td>
                 <td className="px-5 py-3">PKR {t.amount.toLocaleString()}</td>
                 <td className="px-5 py-3 text-red-500">− PKR {t.commission.toLocaleString()}</td>
-                <td className="px-5 py-3 text-emerald-600 font-bold">PKR {t.netEarnings.toLocaleString()}</td>
+                <td className="px-5 py-3 text-[#0a5c3e] font-bold">PKR {t.netEarnings.toLocaleString()}</td>
                 <td className="px-5 py-3">{t.paid ? 'Yes' : 'No'}</td>
               </tr>
             ))}
