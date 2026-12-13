@@ -12,6 +12,7 @@ import Home from './pages/public/Home';
 import PublicServices from './pages/public/Services';
 import Contact from './pages/public/Contact';
 import HelpCenter from './pages/public/HelpCenter';
+import HowItWorks from './pages/public/HowItWorks';
 import { InfoPage } from './pages/public/InfoPages';
 
 // Auth
@@ -76,6 +77,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, Component: Home },
       { path: 'services', Component: PublicServices },
+      { path: 'how-it-works', Component: HowItWorks },
       { path: 'about', Component: () => <InfoPage type="about" /> },
       { path: 'contact', Component: Contact },
       { path: 'help', Component: HelpCenter },

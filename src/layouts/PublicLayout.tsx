@@ -5,7 +5,7 @@ import EventHubLogo from '../components/EventHubLogo';
 const NAV_LINKS = [
   { label: 'Home', href: '/' },
   { label: 'Services', href: '/services' },
-  { label: 'How It Works', href: '/#how-it-works' },
+  { label: 'How It Works', href: '/how-it-works' },
   { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
 ];
@@ -118,7 +118,7 @@ export default function PublicLayout() {
               {
                 title: 'Platform',
                 links: [
-                  { label: 'How It Works', href: '/#how-it-works' },
+                  { label: 'How It Works', href: '/how-it-works' },
                   { label: 'About Us', href: '/about' },
                   { label: 'Services', href: '/services' },
                 ],
