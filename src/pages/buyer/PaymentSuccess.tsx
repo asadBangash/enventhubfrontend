@@ -32,7 +32,7 @@ export default function PaymentSuccess() {
         </p>
       )}
       <div className="flex flex-col sm:flex-row gap-3 justify-center">
-        <Link to="/buyer/bookings" className="bg-[#4f8ef7] text-white font-bold px-6 py-3 rounded-xl text-sm">My bookings</Link>
+        <Link to="/buyer/bookings" className="bg-[#c89445] text-white font-bold px-6 py-3 rounded-xl text-sm">My bookings</Link>
         {bookingId ? <Link to={`/buyer/review?bookingId=${bookingId}`} className="border border-slate-200 font-bold px-6 py-3 rounded-xl text-sm">Leave a review</Link> : null}
       </div>
     </div>

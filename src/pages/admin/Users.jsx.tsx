@@ -51,7 +51,7 @@ export default function AdminUsers() {
                   <td className="px-5 py-4 text-sm text-slate-500">{u.joined}</td>
                   <td className="px-5 py-4">
                     <div className="flex gap-2">
-                      <button onClick={() => setAction({ type: 'view', user: u })} className="text-xs text-[#4f8ef7] hover:underline font-semibold">View</button>
+                      <button onClick={() => setAction({ type: 'view', user: u })} className="text-xs text-[#c89445] hover:underline font-semibold">View</button>
                       <button onClick={() => setAction({ type: 'edit', user: u })} className="text-xs text-amber-500 hover:underline font-semibold">Edit</button>
                       <button onClick={() => setAction({ type: 'suspend', user: u })} className="text-xs text-red-400 hover:underline font-semibold">{u.status === 'Active' ? 'Suspend' : 'Restore'}</button>
                     </div>

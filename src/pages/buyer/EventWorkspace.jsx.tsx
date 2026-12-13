@@ -39,7 +39,7 @@ export default function EventWorkspace() {
         <div className="mt-6 flex items-center gap-2">
           {PROGRESS_STEPS.map((s, i) => (
             <div key={i} className="flex items-center gap-2 flex-1">
-              <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${i === 1 ? 'bg-[#4f8ef7] text-white' : i < 1 ? 'bg-emerald-400 text-white' : 'bg-white/20 text-white/50'}`}>
+              <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${i === 1 ? 'bg-[#c89445] text-white' : i < 1 ? 'bg-emerald-400 text-white' : 'bg-white/20 text-white/50'}`}>
                 {i < 1 ? '✓' : i + 1}
               </div>
               <span className={`text-xs hidden sm:block ${i === 1 ? 'text-white font-bold' : 'text-white/50'}`}>{s}</span>
@@ -62,14 +62,14 @@ export default function EventWorkspace() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${svc.statusColor}`}>{svc.status}</span>
-                  <button onClick={() => nav('/buyer/find-services')} className="text-xs font-semibold text-[#4f8ef7] hover:underline">
+                  <button onClick={() => nav('/buyer/find-services')} className="text-xs font-semibold text-[#c89445] hover:underline">
                     {svc.provider ? 'View Quote' : 'Find Provider'}
                   </button>
                 </div>
               </div>
             ))}
           </div>
-          <button onClick={() => nav('/buyer/find-services')} className="mt-4 w-full border-2 border-dashed border-slate-200 text-slate-400 text-sm font-medium py-3 rounded-xl hover:border-[#4f8ef7] hover:text-[#4f8ef7] transition-colors">
+          <button onClick={() => nav('/buyer/find-services')} className="mt-4 w-full border-2 border-dashed border-slate-200 text-slate-400 text-sm font-medium py-3 rounded-xl hover:border-[#c89445] hover:text-[#c89445] transition-colors">
             + Add More Services
           </button>
         </div>
@@ -84,13 +84,13 @@ export default function EventWorkspace() {
                 <div className="flex-1 min-w-0">
                   <div className="font-semibold text-sm text-[#0f1f3d] truncate">{p.name}</div>
                   <div className="text-xs text-slate-500">{p.specialty} · ⭐ {p.rating}</div>
-                  <div className="text-xs font-bold text-[#4f8ef7] mt-0.5">From {p.price}</div>
+                  <div className="text-xs font-bold text-[#c89445] mt-0.5">From {p.price}</div>
                 </div>
-                <button onClick={() => nav('/buyer/request-quote')} className="text-xs bg-[#4f8ef7] text-white px-2.5 py-1.5 rounded-lg hover:bg-[#3a7ae8] transition-colors font-semibold shrink-0">Quote</button>
+                <button onClick={() => nav('/buyer/request-quote')} className="text-xs bg-[#c89445] text-white px-2.5 py-1.5 rounded-lg hover:bg-[#b27c32] transition-colors font-semibold shrink-0">Quote</button>
               </div>
             ))}
           </div>
-          <button onClick={() => nav('/buyer/find-services')} className="mt-4 w-full text-xs text-[#4f8ef7] font-semibold hover:underline">Browse all providers →</button>
+          <button onClick={() => nav('/buyer/find-services')} className="mt-4 w-full text-xs text-[#c89445] font-semibold hover:underline">Browse all providers →</button>
         </div>
       </div>
     </div>

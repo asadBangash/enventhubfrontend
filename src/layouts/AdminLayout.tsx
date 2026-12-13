@@ -28,9 +28,9 @@ export default function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-slate-50 flex">
-      <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 flex flex-col transition-transform duration-200 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}>
+      <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#102c2a] flex flex-col transition-transform duration-200 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}>
         <div className="flex items-center gap-2 px-6 py-5 border-b border-white/10">
-          <div className="w-7 h-7 rounded-lg bg-violet-500 flex items-center justify-center">
+          <div className="w-7 h-7 rounded-lg eh-gradient-primary flex items-center justify-center">
             <span className="text-white text-xs font-bold">E</span>
           </div>
           <span className="text-white font-extrabold text-base">EventHub Admin</span>
@@ -39,10 +39,10 @@ export default function AdminLayout() {
 
         <div className="px-4 py-4 border-b border-white/10">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-violet-500 flex items-center justify-center text-white font-bold text-sm">SA</div>
+            <div className="w-9 h-9 rounded-full eh-gradient-primary flex items-center justify-center text-white font-bold text-sm">SA</div>
             <div>
               <div className="text-white text-sm font-bold">Super Admin</div>
-              <div className="text-violet-300 text-xs">Administrator</div>
+              <div className="text-[#e0b66f] text-xs">Administrator</div>
             </div>
           </div>
         </div>
@@ -54,7 +54,7 @@ export default function AdminLayout() {
               to={l.href}
               onClick={() => setSidebarOpen(false)}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-xl mb-0.5 text-sm font-medium transition-colors ${
-                active(l.href) ? 'bg-violet-500 text-white' : 'text-slate-400 hover:bg-white/10 hover:text-white'
+                active(l.href) ? 'bg-[#c89445] text-white' : 'text-slate-400 hover:bg-white/10 hover:text-white'
               }`}
             >
               <Icon name={l.icon} className="size-4.5 shrink-0" />

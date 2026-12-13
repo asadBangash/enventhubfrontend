@@ -28,8 +28,8 @@ export default function BusinessProfile() {
         </div>
         <div className="px-6 pb-5">
           <div className="-mt-8 flex items-end gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-[#4f8ef7] border-4 border-white flex items-center justify-center text-white text-xl font-extrabold shadow-md">L</div>
-            <button className="mb-1 text-xs text-[#4f8ef7] font-semibold border border-[#4f8ef7]/30 px-3 py-1 rounded-lg hover:bg-[#4f8ef7]/5 transition-colors">Change Logo</button>
+            <div className="w-16 h-16 rounded-2xl bg-[#c89445] border-4 border-white flex items-center justify-center text-white text-xl font-extrabold shadow-md">L</div>
+            <button className="mb-1 text-xs text-[#c89445] font-semibold border border-[#c89445]/30 px-3 py-1 rounded-lg hover:bg-[#c89445]/5 transition-colors">Change Logo</button>
             <span className="mb-1 ml-auto text-xs bg-emerald-50 text-emerald-600 font-bold px-3 py-1 rounded-full">✓ Verified</span>
           </div>
         </div>

@@ -23,7 +23,7 @@ export default function AdminPayments() {
               {PAYMENTS.map((p) => (
                 <tr key={p.id} className="border-t border-slate-100 hover:bg-slate-50 transition-colors">
                   <td className="px-5 py-4 text-xs font-bold text-slate-400">{p.id}</td>
-                  <td className="px-5 py-4 text-xs font-bold text-[#4f8ef7]">{p.booking}</td>
+                  <td className="px-5 py-4 text-xs font-bold text-[#c89445]">{p.booking}</td>
                   <td className="px-5 py-4 text-sm font-semibold text-[#0f1f3d]">{p.buyer}</td>
                   <td className="px-5 py-4 text-sm text-slate-600">{p.seller}</td>
                   <td className="px-5 py-4 text-sm font-bold">Rs. {p.amount.toLocaleString()}</td>

@@ -5,17 +5,15 @@ import EventHubLogo from '../../components/EventHubLogo';
 import Icon from '../../components/Icon';
 import './login.css';
 
-const AUDIENCE_IMG =
-  'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1800&h=1100&fit=crop&auto=format&q=85';
+const AUDIENCE_IMG = '/login-hero.jpg';
 
 const REMEMBER_KEY = 'eventhub.rememberedEmail';
 
-type Role = 'buyer' | 'seller' | 'admin';
+type Role = 'buyer' | 'seller';
 
 const ROLES: { id: Role; label: string }[] = [
   { id: 'buyer', label: 'Organizer' },
   { id: 'seller', label: 'Provider' },
-  { id: 'admin', label: 'Admin' },
 ];
 
 const FEATURES = [
@@ -71,7 +69,7 @@ export default function Login() {
               <p className="mt-2 text-[16px] text-[var(--lp-muted)] sm:text-[18px]">Sign in to your EventHub account</p>
             </header>
 
-            <div role="tablist" aria-label="Account type" className="lp-section grid grid-cols-3 gap-1 rounded-full bg-[var(--lp-surface)] p-1.5">
+            <div role="tablist" aria-label="Account type" className="lp-section grid grid-cols-2 gap-1 rounded-full bg-[var(--lp-surface)] p-1.5">
               {ROLES.map(({ id, label }) => {
                 const active = role === id;
                 return (
@@ -194,12 +192,12 @@ function LeftPanel() {
         src={AUDIENCE_IMG}
         alt=""
         aria-hidden
-        className="lp-audience pointer-events-none absolute inset-x-0 bottom-0 -z-10 hidden h-[62%] w-full object-cover object-bottom lg:block"
+        className="lp-audience pointer-events-none absolute inset-0 -z-20 hidden h-full w-full object-cover object-[center_55%] lg:block"
       />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 hidden h-[62%] bg-[#0866F5]/20 mix-blend-color lg:block" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 hidden h-[30%] bg-gradient-to-t from-[#071B45]/45 to-transparent lg:block" />
-      <div className="pointer-events-none absolute -right-24 top-[22%] -z-10 size-80 rounded-full bg-[#168BFF]/25 blur-3xl" />
-      <div className="lp-dots pointer-events-none absolute right-[14%] top-10 -z-10 hidden h-24 w-36 text-[#5BA4FF]/35 lg:block" />
+      <div className="pointer-events-none absolute inset-0 -z-10 hidden bg-gradient-to-b from-[#102c2a]/92 via-[#102c2a]/50 to-[#081b1a]/25 lg:block" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 hidden h-2/5 bg-gradient-to-t from-[#081b1a]/55 to-transparent lg:block" />
+      <div className="pointer-events-none absolute -right-24 top-[22%] -z-10 size-80 rounded-full bg-[#e0b66f]/20 blur-3xl" />
+      <div className="lp-dots pointer-events-none absolute right-[14%] top-10 -z-10 hidden h-24 w-36 text-[#e0b66f]/25 lg:block" />
       <div className="lp-dots pointer-events-none absolute bottom-10 left-[6.5%] -z-10 hidden h-16 w-28 text-white/20 lg:block" />
 
       <div className="px-6 pb-8 pt-6 sm:px-10 lg:px-[6.5%] lg:pb-0 lg:pt-[var(--lp-left-top)]">
@@ -220,7 +218,7 @@ function LeftPanel() {
               <Fragment key={f.title}>
                 {i > 0 && <li aria-hidden className="mx-3 h-10 w-px shrink-0 bg-white/15 2xl:mx-7" />}
                 <li className="flex min-w-0 flex-col items-center gap-2 text-center xl:flex-row xl:gap-2.5 xl:text-left 2xl:gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#168BFF]/30 bg-[#0866F5]/20 text-[#5BAFFF] 2xl:size-11">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#c89445]/35 bg-[#c89445]/20 text-[#efd39f] 2xl:size-11">
                     <Icon name={f.icon} className="size-5" />
                   </span>
                   <span className="text-[14px] font-medium leading-snug text-white/90 xl:whitespace-nowrap 2xl:text-[15px]">
@@ -251,8 +249,8 @@ function PanelCurve() {
     >
       <defs>
         <linearGradient id="lp-curve-glow" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#168BFF" stopOpacity="0" />
-          <stop offset="1" stopColor="#168BFF" stopOpacity="0.35" />
+          <stop offset="0" stopColor="#c89445" stopOpacity="0" />
+          <stop offset="1" stopColor="#c89445" stopOpacity="0.35" />
         </linearGradient>
       </defs>
       <path d="M100,0 L62,0 C20,180 8,420 34,620 C52,780 76,900 58,1000 L100,1000 Z" fill="url(#lp-curve-glow)" />
@@ -296,17 +294,10 @@ function RoleIcon({ role, className }: { role: Role; className?: string }) {
       </svg>
     );
   }
-  if (role === 'seller') {
-    return (
-      <svg {...common}>
-        <circle cx="9" cy="8" r="3.5" />
-        <path d="M2 20a7 7 0 0 1 14 0M16 4.5a3.5 3.5 0 0 1 0 7M22 20a6 6 0 0 0-4-5.6" />
-      </svg>
-    );
-  }
   return (
     <svg {...common}>
-      <path d="M12 3 20 7v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z" />
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2 20a7 7 0 0 1 14 0M16 4.5a3.5 3.5 0 0 1 0 7M22 20a6 6 0 0 0-4-5.6" />
     </svg>
   );
 }

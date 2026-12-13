@@ -4,8 +4,8 @@ type Group = { title: string; fields: string[] };
 
 export default function SettingsPage({ title, groups, accent = 'blue' }: { title: string; groups: Group[]; accent?: 'blue' | 'emerald' | 'violet' }) {
   const [saved, setSaved] = useState(false);
-  const ring = accent === 'emerald' ? 'focus:ring-emerald-500' : accent === 'violet' ? 'focus:ring-violet-500' : 'focus:ring-[#4f8ef7]';
-  const button = accent === 'emerald' ? 'bg-emerald-500 hover:bg-emerald-600' : accent === 'violet' ? 'bg-violet-600 hover:bg-violet-700' : 'bg-[#4f8ef7] hover:bg-[#3a7ae8]';
+  const ring = accent === 'emerald' ? 'focus:ring-emerald-500' : accent === 'violet' ? 'focus:ring-violet-500' : 'focus:ring-[#c89445]';
+  const button = accent === 'emerald' ? 'bg-emerald-500 hover:bg-emerald-600' : accent === 'violet' ? 'bg-violet-600 hover:bg-violet-700' : 'bg-[#c89445] hover:bg-[#b27c32]';
   return (
     <div className="space-y-6 max-w-4xl">
       <div className="flex items-center justify-between">

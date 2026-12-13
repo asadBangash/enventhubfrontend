@@ -47,7 +47,7 @@ export default function ProviderProfile() {
             </div>
             <div className="flex gap-2">
               <button onClick={() => nav('/buyer/messages')} className="text-sm font-semibold border border-slate-200 text-[#0f1f3d] px-4 py-2 rounded-xl hover:bg-slate-50 transition-colors">💬 Message</button>
-              <button onClick={() => nav('/buyer/request-quote')} className="text-sm font-semibold bg-[#4f8ef7] text-white px-4 py-2 rounded-xl hover:bg-[#3a7ae8] transition-colors">Request Quote</button>
+              <button onClick={() => nav('/buyer/request-quote')} className="text-sm font-semibold bg-[#c89445] text-white px-4 py-2 rounded-xl hover:bg-[#b27c32] transition-colors">Request Quote</button>
             </div>
           </div>
         </div>
@@ -86,14 +86,14 @@ export default function ProviderProfile() {
             <h2 className="font-extrabold text-[#0f1f3d] mb-4">Packages</h2>
             <div className="grid sm:grid-cols-3 gap-4">
               {PACKAGES.map((pkg) => (
-                <div key={pkg.name} className={`rounded-xl border-2 p-5 relative ${pkg.popular ? 'border-[#4f8ef7]' : 'border-slate-100'}`}>
-                  {pkg.popular && <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#4f8ef7] text-white text-xs font-bold px-3 py-0.5 rounded-full">Most Popular</div>}
+                <div key={pkg.name} className={`rounded-xl border-2 p-5 relative ${pkg.popular ? 'border-[#c89445]' : 'border-slate-100'}`}>
+                  {pkg.popular && <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#c89445] text-white text-xs font-bold px-3 py-0.5 rounded-full">Most Popular</div>}
                   <div className="font-bold text-[#0f1f3d] text-sm mb-1">{pkg.name}</div>
                   <div className="font-extrabold text-2xl text-[#0f1f3d] mb-4">{pkg.price}</div>
                   <ul className="space-y-1.5 mb-4">
                     {pkg.features.map((f) => <li key={f} className="text-xs text-slate-600 flex items-center gap-1.5"><span className="text-emerald-500">✓</span>{f}</li>)}
                   </ul>
-                  <button onClick={() => nav('/buyer/request-quote')} className={`w-full text-xs font-bold py-2 rounded-lg transition-colors ${pkg.popular ? 'bg-[#4f8ef7] text-white hover:bg-[#3a7ae8]' : 'border border-slate-200 text-[#0f1f3d] hover:bg-slate-50'}`}>Choose {pkg.name}</button>
+                  <button onClick={() => nav('/buyer/request-quote')} className={`w-full text-xs font-bold py-2 rounded-lg transition-colors ${pkg.popular ? 'bg-[#c89445] text-white hover:bg-[#b27c32]' : 'border border-slate-200 text-[#0f1f3d] hover:bg-slate-50'}`}>Choose {pkg.name}</button>
                 </div>
               ))}
             </div>
@@ -111,7 +111,7 @@ export default function ProviderProfile() {
                 <div key={r.name} className="border-b border-slate-100 pb-4 last:border-0 last:pb-0">
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-full bg-[#4f8ef7]/10 text-[#4f8ef7] flex items-center justify-center text-sm font-bold">{r.name[0]}</div>
+                      <div className="w-8 h-8 rounded-full bg-[#c89445]/10 text-[#c89445] flex items-center justify-center text-sm font-bold">{r.name[0]}</div>
                       <div>
                         <div className="text-sm font-bold text-[#0f1f3d]">{r.name}</div>
                         <div className="text-xs text-slate-400">{r.date}</div>
@@ -148,7 +148,7 @@ export default function ProviderProfile() {
             ))}
           </div>
 
-          <button onClick={() => nav('/buyer/request-quote')} className="w-full bg-[#4f8ef7] hover:bg-[#3a7ae8] text-white font-bold py-3.5 rounded-xl text-sm transition-colors">
+          <button onClick={() => nav('/buyer/request-quote')} className="w-full bg-[#c89445] hover:bg-[#b27c32] text-white font-bold py-3.5 rounded-xl text-sm transition-colors">
             Request Quote →
           </button>
           <button onClick={() => nav('/buyer/messages')} className="w-full border border-slate-200 text-[#0f1f3d] font-semibold py-3 rounded-xl text-sm hover:bg-slate-50 transition-colors">

@@ -8,7 +8,7 @@ type Props = {
   iconClass?: string;
 };
 
-/** EventHub mark: geometric white "E" inside a rounded blue gradient square. */
+/** EventHub mark: geometric white "E" inside a rounded gold gradient square. */
 export default function EventHubLogo({
   showWordmark = true,
   wordmarkClass = 'text-white',
@@ -28,8 +28,8 @@ export default function EventHubLogo({
         <rect x="12" y="25" width="16" height="5" rx="1.5" fill="white" />
         <defs>
           <linearGradient id={`eh-bg-${uid}`} x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#168BFF" />
-            <stop offset="1" stopColor="#0757E0" />
+            <stop stopColor="#d4a356" />
+            <stop offset="1" stopColor="#c89445" />
           </linearGradient>
         </defs>
       </svg>

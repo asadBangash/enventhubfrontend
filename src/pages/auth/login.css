@@ -1,15 +1,16 @@
 .login-page {
-  --lp-primary: #0866f5;
-  --lp-secondary: #168bff;
-  --lp-navy: #071b45;
-  --lp-navy-deep: #0b1f49;
-  --lp-surface: #eaf2ff;
-  --lp-bg: #f4f8ff;
+  --lp-primary: #c89445;
+  --lp-primary-hover: #b27c32;
+  --lp-secondary: #e0b66f;
+  --lp-navy: #102c2a;
+  --lp-navy-deep: #081b1a;
+  --lp-surface: #f7f5f0;
+  --lp-bg: #faf8f5;
   --lp-white: #ffffff;
-  --lp-text: #142b50;
-  --lp-muted: #71829f;
-  --lp-border: #dce6f5;
-  --lp-gradient: linear-gradient(120deg, #075cf5 0%, #168bff 100%);
+  --lp-text: #0f1f3d;
+  --lp-muted: #64748b;
+  --lp-border: #e2e8f0;
+  --lp-gradient: linear-gradient(120deg, #b8863d 0%, #c89445 50%, #d4a356 100%);
 
   --lp-field-h: 54px;
   --lp-btn-h: 58px;
@@ -25,7 +26,6 @@
   color: var(--lp-text);
 }
 
-/* Shorter laptop screens: tighten the vertical rhythm so nothing scrolls. */
 @media (max-height: 900px) and (min-width: 1024px) {
   .login-page {
     --lp-field-h: 48px;
@@ -70,9 +70,9 @@
 
 .lp-left {
   background:
-    radial-gradient(120% 70% at 85% 0%, rgb(22 139 255 / 22%) 0%, transparent 55%),
-    radial-gradient(80% 50% at 0% 30%, rgb(8 102 245 / 18%) 0%, transparent 60%),
-    linear-gradient(170deg, #061b43 0%, #08295f 55%, #071b45 100%);
+    radial-gradient(120% 70% at 85% 0%, rgb(224 182 111 / 25%) 0%, transparent 55%),
+    radial-gradient(80% 50% at 0% 30%, rgb(158 232 215 / 12%) 0%, transparent 60%),
+    linear-gradient(170deg, #081b1a 0%, #102c2a 55%, #0f2422 100%);
 }
 
 .lp-hero-title {
@@ -83,18 +83,15 @@
 }
 
 .lp-audience {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 26%, #000 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 26%, #000 100%);
-  filter: saturate(1.1) brightness(1.08);
+  filter: saturate(1.08) brightness(1.04) contrast(1.02);
 }
 
-/* Left edge stays pure white so the panel curve blends without a seam. */
 .lp-right {
   background:
     linear-gradient(90deg, #ffffff 0%, rgb(255 255 255 / 0%) 22%),
     radial-gradient(70% 55% at 100% 0%, #ffffff 0%, transparent 70%),
-    radial-gradient(60% 50% at 0% 100%, rgb(22 139 255 / 10%) 0%, transparent 70%),
-    linear-gradient(160deg, #ffffff 0%, #f4f8ff 45%, #eaf2ff 100%);
+    radial-gradient(60% 50% at 0% 100%, rgb(200 148 69 / 8%) 0%, transparent 70%),
+    linear-gradient(160deg, #ffffff 0%, #faf8f5 45%, #f7f5f0 100%);
 }
 
 .lp-dots {
@@ -109,8 +106,8 @@
   border-radius: 24px;
   background: var(--lp-white);
   box-shadow:
-    0 30px 70px -28px rgb(8 102 245 / 28%),
-    0 12px 28px -18px rgb(7 27 69 / 18%);
+    0 30px 70px -28px rgb(200 148 69 / 22%),
+    0 12px 28px -18px rgb(16 44 42 / 15%);
 }
 
 @media (max-width: 640px) {
@@ -124,7 +121,7 @@
   height: var(--lp-head-icon);
   border-radius: 16px;
   background: var(--lp-gradient);
-  box-shadow: 0 12px 24px -10px rgb(8 102 245 / 55%);
+  box-shadow: 0 12px 24px -10px rgb(200 148 69 / 55%);
 }
 
 .lp-card-title {
@@ -155,28 +152,30 @@
   width: 100%;
   border-radius: 14px;
   border: 1px solid var(--lp-border);
-  background: var(--lp-white);
+  background: #faf8f5;
   padding: 0 48px 0 46px;
   font-size: 16px;
   font-weight: 400;
   color: var(--lp-text);
   transition:
     border-color 0.15s ease,
-    box-shadow 0.15s ease;
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .lp-field::placeholder {
-  color: #9aa8be;
+  color: #94a3b8;
 }
 
 .lp-field:hover {
-  border-color: #c7d7ee;
+  border-color: #d4cfc6;
 }
 
 .lp-field:focus {
   outline: none;
   border-color: var(--lp-primary);
-  box-shadow: 0 0 0 4px rgb(8 102 245 / 12%);
+  box-shadow: 0 0 0 4px rgb(200 148 69 / 18%);
+  background: var(--lp-white);
 }
 
 .lp-btn-primary {
@@ -187,7 +186,7 @@
   color: var(--lp-white);
   font-size: 16px;
   font-weight: 600;
-  box-shadow: 0 14px 30px -12px rgb(8 102 245 / 55%);
+  box-shadow: 0 14px 30px -12px rgb(200 148 69 / 55%);
   transition:
     filter 0.2s ease,
     box-shadow 0.2s ease,
@@ -195,8 +194,8 @@
 }
 
 .lp-btn-primary:hover:not(:disabled) {
-  filter: brightness(1.06);
-  box-shadow: 0 18px 36px -12px rgb(8 102 245 / 62%);
+  filter: brightness(1.05);
+  box-shadow: 0 18px 36px -12px rgb(200 148 69 / 62%);
   transform: translateY(-1px);
 }
 
@@ -219,8 +218,8 @@
 }
 
 .lp-btn-google:hover {
-  background: #f7faff;
-  border-color: #c7d7ee;
+  background: #faf8f5;
+  border-color: #d4cfc6;
 }
 
 .lp-tab {
@@ -233,7 +232,7 @@
 .lp-tab-active {
   background: var(--lp-gradient);
   color: var(--lp-white);
-  box-shadow: 0 8px 18px -8px rgb(8 102 245 / 60%);
+  box-shadow: 0 8px 18px -8px rgb(200 148 69 / 60%);
 }
 
 .lp-check {

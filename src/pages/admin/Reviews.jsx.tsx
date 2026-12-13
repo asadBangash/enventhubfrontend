@@ -37,7 +37,7 @@ export default function AdminReviews() {
                   </td>
                   <td className="px-5 py-4">
                     <div className="flex gap-2">
-                      <button onClick={() => setAction({ type: 'view', review: r })} className="text-xs text-[#4f8ef7] hover:underline font-semibold">View</button>
+                      <button onClick={() => setAction({ type: 'view', review: r })} className="text-xs text-[#c89445] hover:underline font-semibold">View</button>
                       <button onClick={() => setAction({ type: 'approve', review: r })} className="text-xs text-emerald-500 hover:underline font-semibold">Approve</button>
                       <button onClick={() => setAction({ type: 'hide', review: r })} className="text-xs text-amber-500 hover:underline font-semibold">Hide</button>
                       <button onClick={() => setAction({ type: 'delete', review: r })} className="text-xs text-red-400 hover:underline font-semibold">Delete</button>

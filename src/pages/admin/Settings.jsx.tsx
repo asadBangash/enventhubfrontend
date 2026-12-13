@@ -1,6 +1,6 @@
 import SettingsPage from '../../components/SettingsPage';
 export default function AdminSettings() {
-  return <SettingsPage title="Platform Settings" accent="violet" groups={[
+  return <SettingsPage title="Platform Settings" accent="blue" groups={[
     { title: 'General Settings', fields: ['Platform Name', 'Logo', 'Email', 'Phone', 'Location'] },
     { title: 'Admin Account', fields: ['Name', 'Email', 'Profile Picture', 'Password'] },
     { title: 'Security', fields: ['Two-Factor Authentication', 'Login Activity', 'Session Management'] },

@@ -15,11 +15,11 @@ export default function SignupRole() {
       </div>
 
       <div className="grid sm:grid-cols-2 gap-6 w-full max-w-2xl">
-        <button onClick={() => nav('/signup/organizer')} className="bg-white border-2 border-slate-200 hover:border-[#4f8ef7] rounded-2xl p-8 text-left group transition-all hover:shadow-lg">
-          <div className="w-14 h-14 rounded-2xl bg-blue-50 group-hover:bg-[#4f8ef7]/10 flex items-center justify-center text-3xl mb-5 transition-colors">🎪</div>
+        <button onClick={() => nav('/signup/organizer')} className="bg-white border-2 border-slate-200 hover:border-[#c89445] rounded-2xl p-8 text-left group transition-all hover:shadow-lg">
+          <div className="w-14 h-14 rounded-2xl bg-blue-50 group-hover:bg-[#c89445]/10 flex items-center justify-center text-3xl mb-5 transition-colors">🎪</div>
           <h2 className="text-xl font-extrabold text-[#0f1f3d] mb-2">Event Organizer</h2>
           <p className="text-slate-500 text-sm mb-6 leading-relaxed">Create events, find service providers, compare quotes, and manage your bookings all in one place.</p>
-          <span className="inline-flex items-center gap-2 bg-[#4f8ef7] text-white text-sm font-bold px-5 py-2.5 rounded-xl group-hover:bg-[#3a7ae8] transition-colors">
+          <span className="inline-flex items-center gap-2 bg-[#c89445] text-white text-sm font-bold px-5 py-2.5 rounded-xl group-hover:bg-[#b27c32] transition-colors">
             Continue as Organizer →
           </span>
         </button>
@@ -36,7 +36,7 @@ export default function SignupRole() {
 
       <p className="text-center text-sm text-slate-500 mt-8">
         Already have an account?{' '}
-        <Link to="/login" className="text-[#4f8ef7] font-semibold hover:underline">Login</Link>
+        <Link to="/login" className="text-[#c89445] font-semibold hover:underline">Login</Link>
       </p>
     </div>
   );

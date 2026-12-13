@@ -33,17 +33,17 @@ const HOW = [
 ];
 
 function SectionEyebrow({ children }: { children: ReactNode }) {
-  return <p className="text-[#0866F5] text-sm font-bold uppercase tracking-[0.12em] mb-2">{children}</p>;
+  return <p className="text-[#a56f27] text-sm font-bold uppercase tracking-[0.12em] mb-2">{children}</p>;
 }
 
 function SectionTitle({ children }: { children: ReactNode }) {
-  return <h2 className="text-3xl sm:text-4xl font-bold text-[#071B45] tracking-tight">{children}</h2>;
+  return <h2 className="text-3xl sm:text-4xl font-bold text-[#0f1f3d] tracking-tight">{children}</h2>;
 }
 
 function HeroInfoCard() {
   return (
     <aside className="w-full max-w-md eh-glass-card p-6 sm:p-7 lg:max-w-sm xl:max-w-md">
-      <p className="text-[#168BFF] text-xs font-bold uppercase tracking-[0.14em] mb-3">Everything in one place</p>
+      <p className="text-[#efd39f] text-xs font-bold uppercase tracking-[0.14em] mb-3">Everything in one place</p>
       <h2 className="text-2xl sm:text-[1.65rem] font-bold text-white leading-tight">
         Plan beautifully.
         <br />
@@ -55,8 +55,8 @@ function HeroInfoCard() {
           ['clipboard', 'Tailored quotes for your event'],
           ['card', 'Secure booking and payments'],
         ].map(([icon, label]) => (
-          <div key={label} className="flex items-center gap-3 rounded-xl border border-white/12 bg-[#0B1F49]/45 px-4 py-3.5">
-            <div className="size-10 rounded-xl bg-[#0866F5]/25 text-[#B8D4FF] flex items-center justify-center shrink-0">
+          <div key={label} className="flex items-center gap-3 rounded-xl border border-white/12 bg-black/20 px-4 py-3.5">
+            <div className="size-10 rounded-xl bg-[#c89445]/30 text-[#efd39f] flex items-center justify-center shrink-0">
               <Icon name={icon as 'check' | 'clipboard' | 'card'} className="size-4.5" />
             </div>
             <span className="text-sm font-semibold text-white/95 text-left">{label}</span>
@@ -92,8 +92,8 @@ export default function Home() {
           aria-hidden="true"
           className="hero-cinematic absolute inset-0 size-full object-cover object-center opacity-40"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#06183D]/94 via-[#082B68]/88 to-[#075CF5]/35" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#071B45]/70 via-transparent to-[#071B45]/25" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#081B1A]/94 via-[#102C2A]/88 to-[#1a4a45]/35" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#081B1A]/75 via-transparent to-[#102C2A]/25" />
         <div className="hero-ambient-lights absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
           <span className="hero-light-orb hero-light-orb-gold" />
           <span className="hero-light-orb hero-light-orb-cream" />
@@ -106,14 +106,14 @@ export default function Home() {
           <i className="hero-firework hero-firework-three" />
           <i className="hero-firework hero-firework-four" />
         </div>
-        <div className="absolute -top-40 -left-32 size-96 rounded-full bg-[#0866F5]/20 blur-3xl" />
-        <div className="absolute -bottom-48 right-1/4 size-[28rem] rounded-full bg-[#168BFF]/15 blur-3xl" />
+        <div className="absolute -top-40 -left-32 size-96 rounded-full bg-[#c89445]/18 blur-3xl" />
+        <div className="absolute -bottom-48 right-1/4 size-[28rem] rounded-full bg-[#9ee8d7]/12 blur-3xl" />
 
         <div className="eh-page relative">
           <div className="grid lg:grid-cols-2 gap-10 xl:gap-14 items-center py-16 sm:py-20 lg:py-24 xl:py-28">
             <div className="min-w-0">
-              <div className="inline-flex items-center gap-2 bg-white/10 border border-white/15 text-[#EAF2FF] text-xs font-semibold px-3.5 py-2 rounded-full mb-6 backdrop-blur-sm">
-                <span className="w-2 h-2 rounded-full bg-[#168BFF] inline-block shadow-[0_0_12px_#168BFF]" />
+              <div className="inline-flex items-center gap-2 bg-white/10 border border-white/15 text-[#f7f5f0] text-xs font-semibold px-3.5 py-2 rounded-full mb-6 backdrop-blur-sm">
+                <span className="w-2 h-2 rounded-full bg-[#c89445] inline-block shadow-[0_0_12px_#e0b66f]" />
                 Pakistan&apos;s trusted event marketplace
               </div>
               <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] xl:text-[4rem] font-bold text-white leading-[1.08] mb-6 tracking-tight">
@@ -121,13 +121,13 @@ export default function Home() {
                 <br />
                 Find the Right Services.
                 <br />
-                <span className="text-[#168BFF]">Book With Confidence.</span>
+                <span className="text-[#e0b66f]">Book With Confidence.</span>
               </h1>
-              <p className="text-[#C8D9F5] text-base sm:text-lg leading-relaxed mb-8 max-w-lg font-medium">
+              <p className="text-[#c9ddd9] text-base sm:text-lg leading-relaxed mb-8 max-w-lg font-medium">
                 Discover trusted event professionals, compare tailored quotes, and manage every booking in one premium planning experience.
               </p>
 
-              <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-[0_24px_60px_-20px_rgb(0_0_0_/45%)] border border-[#E4ECFA]">
+              <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-[0_24px_60px_-20px_rgb(0_0_0_/45%)] border border-[#ebe6de]">
                 <div className="grid sm:grid-cols-3 gap-3 mb-4">
                   <div>
                     <label className="block text-xs font-semibold text-[#71829F] mb-1.5 px-0.5">Event Type</label>
@@ -175,7 +175,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-16 sm:py-20 bg-[#EAF2FF]">
+      <section className="py-16 sm:py-20 bg-[#f7f5f0]">
         <div className="eh-page">
           <div className="text-center mb-12">
             <SectionEyebrow>Browse by Category</SectionEyebrow>
@@ -187,13 +187,13 @@ export default function Home() {
                 key={cat.name}
                 type="button"
                 onClick={() => nav(`/buyer/find-services?category=${cat.slug}`)}
-                className="relative h-44 sm:h-48 overflow-hidden rounded-2xl text-left hover:shadow-xl hover:-translate-y-1 transition-all duration-200 group shadow-md shadow-[#071B45]/8"
+                className="relative h-44 sm:h-48 overflow-hidden rounded-2xl text-left hover:shadow-xl hover:-translate-y-1 transition-all duration-200 group shadow-md shadow-[#102c2a]/10"
               >
                 <img src={cat.img} alt={cat.name} className="absolute inset-0 size-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#071B45]/90 via-[#071B45]/25 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#081B1A]/90 via-[#102C2A]/30 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-5">
                   <div className="font-bold text-white text-base sm:text-lg">{cat.name}</div>
-                  <div className="text-[#B8D4FF] text-xs mt-1 font-medium">{cat.count}</div>
+                  <div className="text-[#efd39f] text-xs mt-1 font-medium">{cat.count}</div>
                 </div>
               </button>
             ))}
@@ -208,7 +208,7 @@ export default function Home() {
               <SectionEyebrow>Top Rated</SectionEyebrow>
               <SectionTitle>Featured Services</SectionTitle>
             </div>
-            <Link to="/services" className="text-[#0866F5] font-semibold text-sm hover:underline shrink-0">
+            <Link to="/services" className="text-[#a56f27] font-semibold text-sm hover:underline shrink-0">
               View all →
             </Link>
           </div>
@@ -218,26 +218,26 @@ export default function Home() {
                 key={svc.id}
                 type="button"
                 onClick={() => nav('/buyer/find-services')}
-                className="text-left bg-white rounded-2xl border border-[#E4ECFA] hover:shadow-xl hover:shadow-[#0866F5]/10 hover:-translate-y-1 transition-all duration-200 overflow-hidden group cursor-pointer"
+                className="text-left bg-white rounded-2xl border border-[#ebe6de] hover:shadow-xl hover:shadow-[#c89445]/12 hover:-translate-y-1 transition-all duration-200 overflow-hidden group cursor-pointer"
               >
                 <div className="relative overflow-hidden h-44">
                   <img src={svc.img} alt={svc.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                  <span className="absolute top-3 left-3 bg-white/95 backdrop-blur text-[#071B45] text-xs font-bold px-2.5 py-1 rounded-full border border-[#E4ECFA]">
+                  <span className="absolute top-3 left-3 bg-white/95 backdrop-blur text-[#0f1f3d] text-xs font-bold px-2.5 py-1 rounded-full border border-[#ebe6de]">
                     {svc.category}
                   </span>
                 </div>
                 <div className="p-5">
-                  <h3 className="font-bold text-[#142B50] text-sm leading-snug mb-1">{svc.name}</h3>
+                  <h3 className="font-bold text-[#0f1f3d] text-sm leading-snug mb-1">{svc.name}</h3>
                   <p className="text-[#71829F] text-xs mb-2">{svc.provider}</p>
                   <div className="flex items-center gap-1.5 mb-3">
                     <StarRating rating={svc.rating} />
-                    <span className="text-[#142B50] text-xs font-semibold">{svc.rating}</span>
+                    <span className="text-[#0f1f3d] text-xs font-semibold">{svc.rating}</span>
                     <span className="text-[#71829F] text-xs">({svc.reviews})</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <div>
                       <span className="text-xs text-[#71829F]">From</span>
-                      <div className="text-[#071B45] font-bold text-sm">{svc.price}</div>
+                      <div className="text-[#0f1f3d] font-bold text-sm">{svc.price}</div>
                     </div>
                     <div className="flex items-center gap-1 text-[#71829F] text-xs">
                       <Icon name="location" className="size-3.5" /> {svc.location}
@@ -250,7 +250,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-16 sm:py-20 bg-[#F7FAFF]">
+      <section className="py-16 sm:py-20 bg-[#faf8f5]">
         <div className="eh-page">
           <div className="mb-12">
             <SectionEyebrow>Top Providers</SectionEyebrow>
@@ -260,21 +260,21 @@ export default function Home() {
             {PROVIDERS.map((p) => (
               <div
                 key={p.id}
-                className="bg-white rounded-[1.25rem] border border-[#E4ECFA] hover:shadow-xl hover:shadow-[#0866F5]/8 transition-all duration-200 p-7 flex flex-col items-center text-center"
+                className="bg-white rounded-[1.25rem] border border-[#ebe6de] hover:shadow-xl hover:shadow-[#c89445]/10 transition-all duration-200 p-7 flex flex-col items-center text-center"
               >
                 <div className="relative mb-4">
-                  <img src={p.img} alt={p.name} className="w-20 h-20 rounded-2xl object-cover ring-2 ring-[#EAF2FF]" />
+                  <img src={p.img} alt={p.name} className="w-20 h-20 rounded-2xl object-cover ring-2 ring-[#f7f5f0]" />
                   <div className="absolute -bottom-2 -right-2 w-7 h-7 eh-gradient-primary rounded-full flex items-center justify-center shadow-lg">
                     <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                     </svg>
                   </div>
                 </div>
-                <h3 className="font-bold text-[#071B45] text-base mb-0.5">{p.name}</h3>
+                <h3 className="font-bold text-[#0f1f3d] text-base mb-0.5">{p.name}</h3>
                 <p className="text-[#71829F] text-xs mb-3">{p.specialty}</p>
                 <div className="flex items-center gap-1.5 mb-1">
                   <StarRating rating={p.rating} />
-                  <span className="text-xs font-semibold text-[#142B50]">{p.rating}</span>
+                  <span className="text-xs font-semibold text-[#0f1f3d]">{p.rating}</span>
                   <span className="text-[#71829F] text-xs">({p.reviews})</span>
                 </div>
                 <p className="text-[#71829F] text-xs mb-5">
@@ -298,19 +298,19 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="how-it-works" className="py-16 sm:py-20 bg-[#071B45] relative overflow-hidden">
-        <div className="absolute right-0 top-0 size-96 rounded-full bg-[#0866F5]/15 blur-3xl" />
-        <div className="absolute left-1/4 bottom-0 size-80 rounded-full bg-[#168BFF]/10 blur-3xl" />
+      <section id="how-it-works" className="py-16 sm:py-20 bg-[#102c2a] relative overflow-hidden">
+        <div className="absolute right-0 top-0 size-96 rounded-full bg-[#c89445]/12 blur-3xl" />
+        <div className="absolute left-1/4 bottom-0 size-80 rounded-full bg-[#9ee8d7]/8 blur-3xl" />
         <div className="eh-page relative">
           <div className="text-center mb-14">
-            <p className="text-[#168BFF] text-sm font-bold uppercase tracking-[0.12em] mb-2">Simple Process</p>
+            <p className="text-[#e0b66f] text-sm font-bold uppercase tracking-[0.12em] mb-2">Simple Process</p>
             <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">How EventHub Works</h2>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
             {HOW.map((item, i) => (
               <div key={i} className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm">
-                <div className="w-12 h-12 rounded-2xl bg-[#0866F5]/20 border border-[#168BFF]/35 flex items-center justify-center mb-4">
-                  <span className="text-[#B8D4FF] font-bold text-sm">{item.step}</span>
+                <div className="w-12 h-12 rounded-2xl bg-[#c89445]/22 border border-[#e0b66f]/40 flex items-center justify-center mb-4">
+                  <span className="text-[#efd39f] font-bold text-sm">{item.step}</span>
                 </div>
                 <h3 className="font-bold text-white text-lg mb-2">{item.title}</h3>
                 <p className="text-[#A8B8D4] text-sm leading-relaxed">{item.desc}</p>
@@ -323,11 +323,11 @@ export default function Home() {
       <section className="py-16 sm:py-20 bg-white">
         <div className="eh-page">
           <div className="max-w-4xl mx-auto text-center">
-            <div className="eh-gradient-hero rounded-3xl px-6 sm:px-10 py-12 sm:py-14 shadow-[0_28px_64px_-24px_rgb(7_27_69_/55%)] border border-[#168BFF]/25 relative overflow-hidden">
-              <div className="absolute inset-0 bg-[#0866F5]/10 pointer-events-none" />
+            <div className="eh-gradient-hero rounded-3xl px-6 sm:px-10 py-12 sm:py-14 shadow-[0_28px_64px_-24px_rgb(8_27_26_/55%)] border border-[#c89445]/25 relative overflow-hidden">
+              <div className="absolute inset-0 bg-[#c89445]/8 pointer-events-none" />
               <div className="relative">
                 <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4 tracking-tight">Start Planning Your Event Today</h2>
-                <p className="text-[#C8D9F5] text-base sm:text-lg mb-8 max-w-lg mx-auto font-medium">
+                <p className="text-[#c9ddd9] text-base sm:text-lg mb-8 max-w-lg mx-auto font-medium">
                   Join 10,000+ event organizers who trust EventHub.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3 justify-center">

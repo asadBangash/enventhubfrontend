@@ -35,7 +35,7 @@ export default function AdminSellers() {
                   </td>
                   <td className="px-5 py-4">
                     <div className="flex gap-2">
-                      <button onClick={() => setAction({ type: 'view', seller: s })} className="text-xs text-[#4f8ef7] hover:underline font-semibold">View</button>
+                      <button onClick={() => setAction({ type: 'view', seller: s })} className="text-xs text-[#c89445] hover:underline font-semibold">View</button>
                       <button onClick={() => setAction({ type: 'suspend', seller: s })} className="text-xs text-red-400 hover:underline font-semibold">Suspend</button>
                     </div>
                   </td>

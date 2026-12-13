@@ -20,7 +20,7 @@ export default function BuyerDashboard() {
         </div>
         <div className="flex gap-2">
           <button onClick={() => nav('/buyer/find-services')} className="text-sm font-semibold border border-slate-200 text-slate-700 px-4 py-2 rounded-xl hover:bg-slate-50 transition-colors">Find Services</button>
-          <button onClick={() => nav('/buyer/create-event')} className="text-sm font-semibold bg-[#4f8ef7] text-white px-4 py-2 rounded-xl hover:bg-[#3a7ae8] transition-colors">+ Create Event</button>
+          <button onClick={() => nav('/buyer/create-event')} className="text-sm font-semibold bg-[#c89445] text-white px-4 py-2 rounded-xl hover:bg-[#b27c32] transition-colors">+ Create Event</button>
         </div>
       </div>
 
@@ -40,12 +40,12 @@ export default function BuyerDashboard() {
         <div className="bg-white rounded-2xl border border-slate-100 p-6">
           <div className="flex items-center justify-between mb-5">
             <h2 className="font-extrabold text-[#0f1f3d]">Upcoming Event</h2>
-            <Link to="/buyer/events" className="text-xs text-[#4f8ef7] font-semibold hover:underline">View all</Link>
+            <Link to="/buyer/events" className="text-xs text-[#c89445] font-semibold hover:underline">View all</Link>
           </div>
           <div className="bg-gradient-to-br from-[#0f1f3d] to-[#1a3260] rounded-xl p-5 text-white">
             <div className="flex justify-between items-start mb-3">
               <div>
-                <span className="text-xs bg-[#4f8ef7]/30 text-blue-200 px-2 py-0.5 rounded-full font-medium">Corporate</span>
+                <span className="text-xs bg-[#c89445]/30 text-blue-200 px-2 py-0.5 rounded-full font-medium">Corporate</span>
                 <h3 className="font-extrabold text-lg mt-2">TechCorp Annual Conference</h3>
               </div>
               <span className="text-xs bg-amber-400/20 text-amber-200 px-2 py-1 rounded-full font-semibold">Planning</span>
@@ -68,7 +68,7 @@ export default function BuyerDashboard() {
         <div className="bg-white rounded-2xl border border-slate-100 p-6">
           <div className="flex items-center justify-between mb-5">
             <h2 className="font-extrabold text-[#0f1f3d]">Recent Requests</h2>
-            <Link to="/buyer/requests" className="text-xs text-[#4f8ef7] font-semibold hover:underline">View all</Link>
+            <Link to="/buyer/requests" className="text-xs text-[#c89445] font-semibold hover:underline">View all</Link>
           </div>
           <div className="space-y-3">
             {[
@@ -91,7 +91,7 @@ export default function BuyerDashboard() {
       <div className="bg-white rounded-2xl border border-slate-100 p-6">
         <div className="flex items-center justify-between mb-5">
           <h2 className="font-extrabold text-[#0f1f3d]">Recent Bookings</h2>
-          <Link to="/buyer/bookings" className="text-xs text-[#4f8ef7] font-semibold hover:underline">View all</Link>
+          <Link to="/buyer/bookings" className="text-xs text-[#c89445] font-semibold hover:underline">View all</Link>
         </div>
         <div className="space-y-3">
           {[

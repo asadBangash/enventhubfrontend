@@ -77,7 +77,7 @@ export default function Payment() {
           {canPay && !stripeEnabled && (
             <>
               <p className="text-xs text-slate-500">Stripe keys are not in server <code className="text-slate-600">.env</code>. Use demo payment for local testing.</p>
-              <button onClick={() => void payDemo()} disabled={busy} className="w-full bg-[#4f8ef7] hover:bg-[#3a7ae8] text-white font-bold py-3.5 rounded-xl text-sm disabled:opacity-60">
+              <button onClick={() => void payDemo()} disabled={busy} className="w-full bg-[#c89445] hover:bg-[#b27c32] text-white font-bold py-3.5 rounded-xl text-sm disabled:opacity-60">
                 {busy ? 'Processing…' : 'Record demo payment'}
               </button>
             </>

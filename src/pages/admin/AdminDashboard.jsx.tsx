@@ -68,7 +68,7 @@ export default function AdminDashboard() {
           {[
             { label: 'Verify Sellers (23)', href: '/admin/verification', color: 'bg-orange-500 text-white' },
             { label: 'Review Disputes (7)', href: '/admin/disputes', color: 'bg-red-500 text-white' },
-            { label: 'Manage Users', href: '/admin/users', color: 'bg-[#4f8ef7] text-white' },
+            { label: 'Manage Users', href: '/admin/users', color: 'bg-[#c89445] text-white' },
             { label: 'View Reports', href: '/admin/reports', color: 'bg-violet-500 text-white' },
           ].map((a) => (
             <button key={a.label} onClick={() => nav(a.href)} className={`${a.color} text-xs font-bold px-4 py-2.5 rounded-xl hover:opacity-90 transition-opacity`}>{a.label}</button>

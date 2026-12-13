@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import Modal from '../../components/Modal';
 import { listingApi, type Listing } from '../../api/client';
@@ -25,7 +25,7 @@ export default function SellerServices() {
             <div className="flex items-start justify-between mb-3">
               <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${svc.status === 'APPROVED' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>{svc.status === 'APPROVED' ? 'Active' : svc.status === 'DRAFT' ? 'Draft' : 'Pending review'}</span>
               <div className="flex gap-1">
-                <button onClick={() => nav(`/seller/services/${svc.id}/edit`)} className="text-xs text-[#4f8ef7] hover:underline font-semibold">Edit</button>
+                <button onClick={() => nav(`/seller/services/${svc.id}/edit`)} className="text-xs text-[#c89445] hover:underline font-semibold">Edit</button>
                 <span className="text-slate-200">Â·</span>
                 <button onClick={() => setDeleting(svc)} className="text-xs text-red-400 hover:underline font-semibold">Delete</button>
               </div>

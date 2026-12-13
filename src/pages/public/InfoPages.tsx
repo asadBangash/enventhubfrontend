@@ -23,10 +23,10 @@ export function InfoPage({ type }: { type: keyof typeof CONTENT }) {
   const content = CONTENT[type];
   return (
     <div className="bg-slate-50 min-h-screen">
-      <section className="bg-[#0f1f3d] py-20 text-center"><p className="text-blue-300 text-xs font-bold uppercase tracking-widest mb-3">{content.eyebrow}</p><h1 className="text-4xl font-extrabold text-white mb-4">{content.title}</h1><p className="text-blue-100/80 max-w-2xl mx-auto px-4">{content.intro}</p></section>
+      <section className="bg-[#0f1f3d] py-20 text-center"><p className="text-[#e0b66f] text-xs font-bold uppercase tracking-widest mb-3">{content.eyebrow}</p><h1 className="text-4xl font-extrabold text-white mb-4">{content.title}</h1><p className="text-[#c9ddd9]/90 max-w-2xl mx-auto px-4">{content.intro}</p></section>
       <div className="max-w-4xl mx-auto px-4 py-14 space-y-5">
         {content.sections.map((section) => <section key={section.title} className="bg-white border border-slate-100 rounded-2xl p-6"><h2 className="text-lg font-extrabold text-[#0f1f3d] mb-2">{section.title}</h2><p className="text-slate-600 leading-7 text-sm">{section.body}</p></section>)}
-        <div className="text-center pt-4"><Link to="/contact" className="text-[#4f8ef7] font-bold text-sm">Questions? Contact our team →</Link></div>
+        <div className="text-center pt-4"><Link to="/contact" className="text-[#c89445] font-bold text-sm">Questions? Contact our team →</Link></div>
       </div>
     </div>
   );

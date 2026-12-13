@@ -14,7 +14,7 @@ export default function Review() {
         <div className="text-5xl mb-4">🙏</div>
         <h2 className="text-2xl font-extrabold text-[#0f1f3d] mb-2">Thank you for your review!</h2>
         <p className="text-slate-500 text-sm mb-6">Your feedback helps other organizers find great providers.</p>
-        <button onClick={() => nav('/buyer')} className="bg-[#4f8ef7] text-white font-bold px-8 py-3 rounded-xl hover:bg-[#3a7ae8] transition-colors text-sm">Back to Dashboard</button>
+        <button onClick={() => nav('/buyer')} className="bg-[#c89445] text-white font-bold px-8 py-3 rounded-xl hover:bg-[#b27c32] transition-colors text-sm">Back to Dashboard</button>
       </div>
     </div>
   );
@@ -58,11 +58,11 @@ export default function Review() {
             onChange={(e) => setText(e.target.value)}
             rows={4}
             placeholder="Share your experience with this provider..."
-            className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#4f8ef7] resize-none"
+            className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#c89445] resize-none"
           />
         </div>
 
-        <button onClick={() => setDone(true)} className="w-full bg-[#4f8ef7] hover:bg-[#3a7ae8] text-white font-bold py-3.5 rounded-xl text-sm transition-colors">
+        <button onClick={() => setDone(true)} className="w-full bg-[#c89445] hover:bg-[#b27c32] text-white font-bold py-3.5 rounded-xl text-sm transition-colors">
           Submit Review
         </button>
       </div>

@@ -71,7 +71,7 @@ export default function PaymentSettingsPanel({ role }: { role: 'buyer' | 'seller
         {error && <p className="text-sm text-red-600">{error}</p>}
         {notice && <p className="text-sm text-emerald-700">{notice}</p>}
         <CardList items={items as BuyerCard[]} onRemove={remove} />
-        <button type="button" onClick={() => void addCard()} disabled={busy || !stripeEnabled} className="bg-[#4f8ef7] hover:bg-[#3a7ae8] disabled:opacity-50 text-white font-bold px-5 py-2.5 rounded-xl text-sm">
+        <button type="button" onClick={() => void addCard()} disabled={busy || !stripeEnabled} className="bg-[#c89445] hover:bg-[#b27c32] disabled:opacity-50 text-white font-bold px-5 py-2.5 rounded-xl text-sm">
           {stripeEnabled ? 'Add card via Stripe' : 'Stripe not configured on server'}
         </button>
       </section>
