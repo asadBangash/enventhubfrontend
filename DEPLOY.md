@@ -1,31 +1,71 @@
-# Deploy frontend (Hostinger / static hosting)
+# Deploy frontend (Hostinger)
 
 Live site: https://eventhubfrontend.ayelectronicss.com  
 API: https://eventhubbackend.ayelectronicss.com/api
 
-## After `git pull` on the server
+## How it works
+
+| Branch | Contents |
+|--------|----------|
+| `main` | Source code (React). **Do not** build on Hostinger shared hosting. |
+| `hostinger` | **Only** the production `dist/` files (`index.html`, `assets/`, …) at the repo root. |
+
+Build on your PC, push the static branch, pull on the server.
+
+---
+
+## On your PC (after code changes)
 
 ```bash
-cd /path/to/enventhubfrontend   # your clone directory
-npm ci
+cd eventhub-frontend
+npm run publish:hostinger
 ```
 
-Create or update `.env` (not in git) **before** building:
+This runs `vite build` with `.env.production`, then force-pushes the `hostinger` branch to GitHub.
+
+---
+
+## First-time setup on Hostinger (`public_html`)
+
+If `public_html` is **not** a git repo yet (only loose `index.html` files):
 
 ```bash
-echo 'VITE_API_BASE_URL=https://eventhubbackend.ayelectronicss.com/api' > .env
+cd ~
+mv public_html public_html_backup
+git clone -b hostinger https://github.com/asadBangash/enventhubfrontend.git public_html
 ```
 
-Build and publish the `dist/` folder as your site root:
+Point the domain document root to `~/public_html`.
+
+If you must keep the same folder, inside `public_html`:
 
 ```bash
-npm run build
+cd ~/domains/eventhubfrontend.ayelectronicss.com/public_html   # adjust path
+git init
+git remote add origin https://github.com/asadBangash/enventhubfrontend.git
+git fetch origin hostinger
+git checkout -f hostinger
 ```
 
-Point the web host document root to `dist/` (or copy `dist/*` into `public_html`).
+---
 
-## Checklist
+## Every deploy (server)
 
-- Backend `CLIENT_URL` must include `https://eventhubfrontend.ayelectronicss.com` (see backend `DEPLOY.md`).
-- Use **https** for the API URL so cookies work with `credentials: include`.
-- Rebuild frontend whenever `.env` or source changes; Vite does not read env at runtime in production.
+```bash
+cd ~/public_html   # or your clone path
+git pull origin hostinger
+```
+
+No `npm install` or `npm run build` on the server.
+
+---
+
+## Backend
+
+API deploy: pull `main` on the backend VPS and restart Node (see `eventhub-backend/DEPLOY.md`).
+
+Ensure backend `.env` has:
+
+```env
+CLIENT_URL=https://eventhubfrontend.ayelectronicss.com
+```
