@@ -54,7 +54,13 @@ export default function CreateEvent() {
         <div className="w-16 h-16 bg-emerald-100 rounded-2xl flex items-center justify-center text-4xl mx-auto mb-4">🎉</div>
         <h2 className="text-2xl font-extrabold text-[#0f1f3d] mb-2">Your event has been created!</h2>
         <p className="text-slate-500 text-sm mb-6">Start finding service providers from the Event Workspace.</p>
-        <button onClick={() => nav('/buyer/event-workspace', { state: { eventId: createdEvent?.id } })} className="w-full bg-[#c89445] text-white font-bold py-3 rounded-xl hover:bg-[#b27c32] transition-colors">Open Event Workspace →</button>
+        <button
+          type="button"
+          onClick={() => createdEvent?.id && nav(`/buyer/event-workspace?eventId=${createdEvent.id}`)}
+          className="w-full bg-[#c89445] text-white font-bold py-3 rounded-xl hover:bg-[#b27c32] transition-colors"
+        >
+          Open Event Workspace →
+        </button>
       </div>
     </div>
   );

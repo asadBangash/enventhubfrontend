@@ -1,3 +1,4 @@
+import { MapPin } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 export type IconName =
@@ -6,7 +7,7 @@ export type IconName =
   | 'document' | 'wallet' | 'chart' | 'users' | 'check' | 'card' | 'warning'
   | 'report' | 'logout' | 'location';
 
-const paths: Record<IconName, ReactNode> = {
+const paths: Record<Exclude<IconName, 'location'>, ReactNode> = {
   dashboard: <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>,
   calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></>,
   search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></>,
@@ -29,9 +30,12 @@ const paths: Record<IconName, ReactNode> = {
   warning: <><path d="M12 3 2 21h20L12 3Z" /><path d="M12 9v5M12 18h.01" /></>,
   report: <><path d="M5 21V10M12 21V3M19 21v-6" /><path d="M2 21h20" /></>,
   logout: <><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M14 8l4 4-4 4M18 12H8" /></>,
-  location: <><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></>,
 };
 
 export default function Icon({ name, className = 'size-5' }: { name: IconName; className?: string }) {
-  return <svg aria-hidden="true" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
+  if (name === 'location') {
+    return <MapPin aria-hidden className={className} strokeWidth={1.8} />;
+  }
+  const path = paths[name as Exclude<IconName, 'location'>];
+  return <svg aria-hidden="true" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{path}</svg>;
 }

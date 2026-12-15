@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router';
 import EventHubLogo from '../components/EventHubLogo';
 import Icon, { type IconName } from '../components/Icon';
+import { useSellerBranding } from '../hooks/useSellerBranding';
+import { sellerApi } from '../api/client';
 
 const SIDEBAR_LINKS: { label: string; href: string; icon: IconName }[] = [
   { label: 'Dashboard', href: '/seller', icon: 'dashboard' },
@@ -21,6 +23,15 @@ export default function SellerLayout() {
   const loc = useLocation();
   const nav = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { businessName, initial } = useSellerBranding();
+  const [verificationStatus, setVerificationStatus] = useState<string | null>(null);
+
+  useEffect(() => {
+    sellerApi
+      .profile()
+      .then((p) => setVerificationStatus(p.verificationStatus ?? null))
+      .catch(() => setVerificationStatus(null));
+  }, []);
 
   const active = (href: string) =>
     href === '/seller' ? loc.pathname === '/seller' : loc.pathname.startsWith(href);
@@ -44,10 +55,10 @@ export default function SellerLayout() {
         <div className="px-4 py-4 border-b border-white/10">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-full eh-gradient-primary flex items-center justify-center text-white font-bold text-sm">
-              L
+              {initial}
             </div>
-            <div>
-              <div className="text-white text-sm font-bold">Lens & Light Studio</div>
+            <div className="min-w-0">
+              <div className="text-white text-sm font-bold truncate">{businessName || 'Your business'}</div>
               <div className="text-[#e0b66f] text-xs">Service Provider</div>
             </div>
           </div>
@@ -99,7 +110,17 @@ export default function SellerLayout() {
             </Link>
           </div>
         </header>
-        <main className="flex-1 p-4 sm:p-8">
+        <main className="flex-1 p-4 sm:p-8 space-y-4">
+          {verificationStatus === 'submitted' && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 text-amber-900 text-sm px-4 py-3">
+              Your business account is <strong>pending admin approval</strong>. You can update your profile and save service drafts; publishing goes live after approval.
+            </div>
+          )}
+          {verificationStatus === 'rejected' && (
+            <div className="rounded-xl border border-red-200 bg-red-50 text-red-900 text-sm px-4 py-3">
+              Your business registration was <strong>not approved</strong>. Update your profile or contact support, then reach out to an administrator.
+            </div>
+          )}
           <Outlet />
         </main>
       </div>

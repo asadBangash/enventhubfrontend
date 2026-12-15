@@ -114,7 +114,7 @@ export const router = createBrowserRouter([
       { path: 'payment', Component: Payment },
       { path: 'payment/success', Component: PaymentSuccess },
       { path: 'review', Component: Review },
-      { path: 'notifications', Component: () => <div className="text-center py-20 text-slate-400">Notifications â€” coming soon</div> },
+      { path: 'notifications', Component: () => <div className="text-center py-20 text-slate-400">Notifications — coming soon</div> },
       { path: 'profile', Component: BuyerProfile },
       { path: 'settings', Component: BuyerSettings },
     ],

@@ -58,7 +58,7 @@ export default function Messages() {
           <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
             <div>
               <div className="font-extrabold text-[#0f1f3d]">{activeConversation ? conversationName(activeConversation) : 'Select a conversation'}</div>
-              <div className="text-xs text-slate-500">TechCorp Conference · Photography</div>
+              <div className="text-xs text-slate-500">{counterpart ? 'Direct message' : 'Select a conversation'}</div>
             </div>
             <div className="flex gap-2">
               <button className="text-xs border border-slate-200 text-slate-600 px-3 py-1.5 rounded-lg hover:bg-slate-50">View Profile</button>

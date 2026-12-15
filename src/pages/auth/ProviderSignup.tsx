@@ -1,8 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../../auth/AuthProvider';
-import { sellerApi } from '../../api/client';
+import { categoryApi } from '../../api/client';
 import EventHubLogo from '../../components/EventHubLogo';
+
+const EXPERIENCE_TO_YEARS: Record<string, number> = {
+  'Less than 1 year': 0,
+  '1–2 years': 2,
+  '3–5 years': 5,
+  '5–10 years': 8,
+  '10+ years': 10,
+};
 
 const STEPS = ['Business Info', 'Location & Services', 'Description', 'Verification'];
 
@@ -11,7 +19,24 @@ export default function ProviderSignup() {
   const { register } = useAuth();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [form, setForm] = useState({ businessName: '', name: '', email: '', phone: '', password: '', city: '', address: '', category: '', description: '', website: '' });
+  const [categories, setCategories] = useState<Array<{ id: number; name: string }>>([]);
+  const [form, setForm] = useState({
+    businessName: '',
+    name: '',
+    email: '',
+    phone: '',
+    password: '',
+    city: '',
+    address: '',
+    categoryId: '',
+    experience: '3–5 years',
+    description: '',
+    website: '',
+  });
+
+  useEffect(() => {
+    categoryApi.list().then(setCategories).catch(() => setCategories([]));
+  }, []);
   const set = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setForm((current) => ({ ...current, [key]: event.target.value }));
   const [step, setStep] = useState(0);
   const [done, setDone] = useState(false);
@@ -24,8 +49,21 @@ export default function ProviderSignup() {
     if (new TextEncoder().encode(form.password).length > 72) { setError('Password must be no more than 72 bytes.'); setStep(0); return; }
     setBusy(true);
     try {
-      await register({ name: form.name.trim() || form.businessName.trim(), email: form.email, password: form.password, role: 'seller' });
-      await sellerApi.updateProfile({ businessName: form.businessName, phone: form.phone || undefined, location: form.city || undefined, description: form.description || undefined, website: form.website || undefined });
+      const displayName = form.name.trim() || form.businessName.trim();
+      await register({
+        name: displayName,
+        email: form.email,
+        password: form.password,
+        role: 'seller',
+        phone: form.phone || undefined,
+        city: form.city || undefined,
+        businessName: form.businessName.trim() || displayName,
+        contactPerson: form.name.trim() || undefined,
+        description: form.description || undefined,
+        website: form.website || undefined,
+        experienceYears: EXPERIENCE_TO_YEARS[form.experience],
+        primaryCategoryId: form.categoryId ? Number(form.categoryId) : undefined,
+      });
       setDone(true);
     } catch (err) { setError(err instanceof Error ? err.message : 'Registration failed.'); }
     finally { setBusy(false); }
@@ -36,7 +74,7 @@ export default function ProviderSignup() {
       <div className="bg-white rounded-2xl p-10 text-center shadow-xl max-w-md w-full">
         <div className="w-16 h-16 bg-[#edf5f0] rounded-2xl flex items-center justify-center text-4xl mx-auto mb-4">🏢</div>
         <h2 className="text-2xl font-extrabold text-[#0f1f3d] mb-2">Business Account Created!</h2>
-        <p className="text-slate-500 text-sm mb-6">Complete your profile to start receiving bookings.</p>
+        <p className="text-slate-500 text-sm mb-6">An administrator will review your business account shortly. You can complete your profile while you wait.</p>
         <button onClick={() => nav('/seller')} className="w-full bg-[#0a5c3e] text-white font-bold py-3 rounded-xl hover:bg-[#084f34] transition-colors">Complete Business Profile →</button>
       </div>
     </div>
@@ -82,9 +120,11 @@ export default function ProviderSignup() {
             </div>
             <div><label className="block text-sm font-semibold text-[#0f1f3d] mb-1.5">Address</label><input value={form.address} onChange={set('address')} placeholder="123 Main Street, Gulberg" className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#c89445]" /></div>
             <div><label className="block text-sm font-semibold text-[#0f1f3d] mb-1.5">Primary Category</label>
-              <select value={form.category} onChange={set('category')} className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#c89445]">
+              <select value={form.categoryId} onChange={set('categoryId')} className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#c89445]">
                 <option value="">Select category</option>
-                {['Photography', 'Catering', 'Decoration', 'Sound & AV', 'Venue', 'Transportation', 'Security', 'Branding'].map((c) => <option key={c}>{c}</option>)}
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
               </select>
             </div>
           </div>
@@ -93,8 +133,8 @@ export default function ProviderSignup() {
           <div className="space-y-4">
             <div><label className="block text-sm font-semibold text-[#0f1f3d] mb-1.5">Business Description</label><textarea rows={4} value={form.description} onChange={set('description')} placeholder="Tell clients about your business, expertise, and what makes you unique..." className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#c89445] resize-none" /></div>
             <div><label className="block text-sm font-semibold text-[#0f1f3d] mb-1.5">Years of Experience</label>
-              <select className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#c89445]">
-                {['Less than 1 year', '1–2 years', '3–5 years', '5–10 years', '10+ years'].map((o) => <option key={o}>{o}</option>)}
+              <select value={form.experience} onChange={set('experience')} className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#c89445]">
+                {Object.keys(EXPERIENCE_TO_YEARS).map((o) => <option key={o}>{o}</option>)}
               </select>
             </div>
             <div><label className="block text-sm font-semibold text-[#0f1f3d] mb-1.5">Website / Social Links <span className="text-slate-400 font-normal">(optional)</span></label><input value={form.website} onChange={set('website')} placeholder="https://www.yourwebsite.com" className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#c89445]" /></div>

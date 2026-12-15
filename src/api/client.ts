@@ -34,21 +34,97 @@ export const api = {
 };
 export type Page<T> = { items: T[]; pagination?: { page: number; pageSize: number; total: number; pages: number } };
 export type User = { id: number; name: string; email: string; role: "buyer" | "seller" | "admin"; buyerProfile?: { phone?: string | null; avatarUrl?: string | null } | null; sellerProfile?: { businessName?: string | null; location?: string | null; isVerified?: boolean } | null };
-export type Listing = { id: number; sellerId: number; title: string; description: string; location: string | null; price: string | number; currency: string; status: string; category: { id: number; name: string; slug: string }; images: { id: number; url: string; altText?: string | null }[]; seller: { id: number; name: string; sellerProfile?: { businessName?: string | null; location?: string | null; isVerified?: boolean } | null } };
-export type EventRecord = { id: number; name: string; category: string; eventDate: string; eventTime: string; location: string; guests: number; budget: string | number; description: string | null; services: string[]; status: string };
-export type Booking = { id: number; buyerId: number; sellerId: number; listingId: number | null; eventDate: string | null; amount: string | number; currency: string; status: string; payment?: { id: number; method: string; amount: number; status: string } | null; listing?: { id: number; title: string; location: string | null } | null; buyer?: { id: number; name: string }; seller?: { id: number; name: string; sellerProfile?: { businessName?: string | null } | null } };
-export type ServiceRequest = { id: number; buyerId: number; sellerId: number | null; listing?: { id: number; title: string } | null; title: string; eventDate: string | null; location: string | null; minBudget: string | number | null; maxBudget: string | number | null; details: string; status: string; buyer?: { id: number; name: string }; offers?: Offer[] };
+export type Listing = {
+  id: number;
+  sellerId: number;
+  title: string;
+  description: string;
+  location: string | null;
+  price: string | number;
+  currency: string;
+  status: string;
+  createdAt?: string | null;
+  features?: string | null;
+  terms?: string | null;
+  category: { id: number; name: string; slug: string };
+  images: { id: number; url: string; altText?: string | null }[];
+  seller: { id: number; name: string; sellerProfile?: { businessName?: string | null; location?: string | null; isVerified?: boolean } | null };
+  packages?: Array<{ id: number; tier: string; name: string; price: number; inclusions: string }>;
+  rating?: { average: number | null; count: number };
+};
+export type EventRecord = {
+  id: number;
+  name: string;
+  category: string;
+  eventDate: string;
+  eventTime: string;
+  location: string;
+  guests: number;
+  budget: string | number;
+  description: string | null;
+  services: string[];
+  serviceItems?: Array<{ id: number; name: string; status: string }>;
+  status: string;
+};
+export type Booking = {
+  id: number;
+  buyerId: number;
+  sellerId: number;
+  listingId: number | null;
+  eventId?: number | null;
+  eventDate: string | null;
+  amount: string | number;
+  currency: string;
+  status: string;
+  payment?: { id: number; method: string; amount: number; status: string } | null;
+  listing?: { id: number; title: string; location: string | null } | null;
+  buyer?: { id: number; name: string };
+  seller?: { id: number; name: string; sellerProfile?: { businessName?: string | null } | null };
+};
+export type ServiceRequest = {
+  id: number;
+  buyerId: number;
+  sellerId: number | null;
+  eventId?: number | null;
+  listing?: { id: number; title: string } | null;
+  title: string;
+  eventDate: string | null;
+  location: string | null;
+  minBudget: string | number | null;
+  maxBudget: string | number | null;
+  details: string;
+  status: string;
+  buyer?: { id: number; name: string };
+  offers?: Offer[];
+};
 export type Offer = { id: number; requestId: number; sellerId: number; amount: string | number; currency: string; description: string; status: string; seller?: { name: string } };
 export const authApi = {
   me: () => api.get<User>("/auth/me"),
   login: (email: string, password: string) => api.post<User>("/auth/login", { email, password }),
-  register: (input: { name: string; email: string; password: string; role: "buyer" | "seller" }) => api.post<User>("/auth/register", input),
+  register: (input: {
+    name: string;
+    email: string;
+    password: string;
+    role: "buyer" | "seller";
+    phone?: string;
+    city?: string;
+    organizationName?: string;
+    businessName?: string;
+    contactPerson?: string;
+    description?: string;
+    experienceYears?: number;
+    website?: string;
+    serviceAreas?: string;
+    primaryCategoryId?: number;
+  }) => api.post<User>("/auth/register", input),
   forgotPassword: (email: string) => api.post<null>("/auth/forgot-password", { email }),
   resetPassword: (token: string, newPassword: string) => api.post<null>("/auth/reset-password", { token, newPassword }),
   logout: () => api.post<null>("/auth/logout"),
 };
+export type ListingImage = { id: number; url: string; altText?: string | null };
+
 export const listingApi = {
-  list: (params: Record<string, string | number | undefined> = {}) => {
+  list: (params: Record<string, string | number | boolean | undefined> = {}) => {
     const query = new URLSearchParams();
     Object.entries(params).forEach(([key, value]) => { if (value !== undefined && value !== "") query.set(key, String(value)); });
     return api.get<Page<Listing>>("/listings" + (query.size ? "?" + query : ""));
@@ -57,9 +133,17 @@ export const listingApi = {
   create: (input: unknown) => api.post<Listing>("/listings", input),
   update: (id: number, input: unknown) => api.patch<Listing>("/listings/" + id, input),
   archive: (id: number) => api.delete("/listings/" + id),
+  addImage: (listingId: number, file: File, altText?: string) => {
+    const body = new FormData();
+    body.append("file", file);
+    if (altText?.trim()) body.append("altText", altText.trim());
+    return api.upload<ListingImage>(`/listings/${listingId}/images`, body);
+  },
+  removeImage: (listingId: number, imageId: number) => api.delete(`/listings/${listingId}/images/${imageId}`),
 };
 export const eventApi = {
   list: () => api.get<Page<EventRecord>>("/events"),
+  get: (id: number) => api.get<EventRecord>("/events/" + id),
   create: (input: unknown) => api.post<EventRecord>("/events", input),
   update: (id: number, input: unknown) => api.patch<EventRecord>("/events/" + id, input),
   delete: (id: number) => api.delete("/events/" + id),
@@ -100,10 +184,40 @@ export const payoutApi = {
 export const sellerEarningsApi = {
   list: () => api.get<Page<Record<string, unknown>> & { summary?: Record<string, number> }>("/seller/earnings"),
 };
+export type SellerProfile = {
+  id: number;
+  userId: number;
+  email: string;
+  phone?: string | null;
+  businessName: string;
+  contactPerson?: string | null;
+  description?: string | null;
+  location?: string | null;
+  website?: string | null;
+  experienceYears?: number | null;
+  primaryCategoryId?: number | null;
+  isVerified?: boolean;
+  verificationStatus?: string;
+  logoUrl?: string | null;
+  coverUrl?: string | null;
+};
+
 export const sellerApi = {
-  profile: () => api.get<Record<string, unknown>>("/seller/profile"),
-  updateProfile: (input: unknown) => api.patch("/seller/profile", input),
-  stats: () => api.get<Record<string, number>>("/seller/stats"),
+  profile: () => api.get<SellerProfile>("/seller/profile"),
+  updateProfile: (input: unknown) => api.patch<SellerProfile>("/seller/profile", input),
+  stats: () =>
+    api.get<{
+      newRequests: number;
+      pendingBookings: number;
+      activeBookings: number;
+      completedBookings: number;
+      averageRating: number;
+      reviewCount: number;
+      activeServices: number;
+      netEarnings: number;
+      totalCommission: number;
+    }>("/seller/stats"),
+  portfolio: () => api.get<Array<{ id: number; imageUrl: string; title: string; description?: string | null }>>("/seller/portfolio"),
   verification: () => api.get<unknown[]>("/verification"),
   submitVerification: (input: unknown) => api.post("/verification", input),
 };
@@ -121,3 +235,241 @@ export const messageApi = {
   send: (recipientId: number, body: string) => api.post("/messages", { recipientId, body }),
 };
 export const categoryApi = { list: () => api.get<Array<{ id: number; name: string; slug: string }>>("/categories") };
+
+export type AdminDashboard = {
+  buyers: number;
+  sellers: number;
+  activeListings: number;
+  pendingListings: number;
+  pendingVerifications: number;
+  openDisputes: number;
+  totalBookings: number;
+  completedBookings: number;
+  pendingBookings?: number;
+  confirmedBookings?: number;
+  inProgressBookings?: number;
+  cancelledBookings?: number;
+  totalRevenue: number;
+  totalCommission: number;
+  recentBookings: Array<{
+    id: number;
+    buyer: string;
+    seller: string;
+    service: string | null;
+    amount: number;
+    status: string;
+    createdAt: string;
+  }>;
+};
+
+export type AdminSeller = {
+  id: number;
+  businessName: string | null;
+  owner: string;
+  email: string;
+  location: string | null;
+  status: string;
+  verificationStatus: string | null;
+  isVerified: boolean;
+  bookings: number;
+  rating: number | null;
+  reviewCount: number;
+  joined: string;
+};
+
+export const adminApi = {
+  dashboard: () => api.get<AdminDashboard>("/admin/dashboard"),
+  sellers: (params: Record<string, string | number | undefined> = {}) => {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== "") query.set(key, String(value));
+    });
+    return api.get<Page<AdminSeller>>("/admin/sellers" + (query.size ? "?" + query : ""));
+  },
+  decideSeller: (sellerId: number, body: { decision: "approved" | "rejected"; reviewNote?: string }) =>
+    api.patch<{ id: number; verificationStatus: string; isVerified: boolean }>(`/admin/sellers/${sellerId}/verification`, body),
+  listings: (params: Record<string, string | number | undefined> = {}) => {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== "") query.set(key, String(value));
+    });
+    return api.get<Page<Listing>>("/admin/listings" + (query.size ? "?" + query : ""));
+  },
+  moderateListing: (id: number, status: "APPROVED" | "REJECTED") =>
+    api.patch<{ id: number; title: string; status: string }>(`/admin/listings/${id}/status`, { status }),
+  verificationRequests: (status?: string) =>
+    api.get<Page<Record<string, unknown>>>("/admin/verification" + (status ? "?status=" + status : "")),
+  decideVerificationRequest: (id: number, body: { decision: "approved" | "rejected"; reviewNote?: string }) =>
+    api.patch(`/admin/verification/${id}`, body),
+  bookings: (params: Record<string, string | number | undefined> = {}) => {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== "") query.set(key, String(value));
+    });
+    return api.get<Page<AdminBooking>>("/admin/bookings" + (query.size ? "?" + query : ""));
+  },
+  payments: (params: Record<string, string | number | undefined> = {}) => {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== "") query.set(key, String(value));
+    });
+    return api.get<Page<AdminPayment>>("/admin/payments" + (query.size ? "?" + query : ""));
+  },
+  commissions: (params: Record<string, string | number | undefined> = {}) => {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== "") query.set(key, String(value));
+    });
+    return api.get<Page<AdminCommission> & { summary?: { totalCommission: number; totalSellerNet: number } }>(
+      "/admin/commissions" + (query.size ? "?" + query : ""),
+    );
+  },
+  reports: (months = 6) => api.get<AdminReports>("/admin/reports?months=" + months),
+  users: (params: Record<string, string | number | undefined> = {}) => {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== "") query.set(key, String(value));
+    });
+    return api.get<Page<AdminUser>>("/admin/users" + (query.size ? "?" + query : ""));
+  },
+  setUserStatus: (userId: number, status: "active" | "suspended") =>
+    api.patch<{ id: number; status: string }>(`/admin/users/${userId}/status`, { status }),
+  events: (params: Record<string, string | number | undefined> = {}) => {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== "") query.set(key, String(value));
+    });
+    return api.get<Page<AdminEvent>>("/admin/events" + (query.size ? "?" + query : ""));
+  },
+  reviews: (params: Record<string, string | number | undefined> = {}) => {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== "") query.set(key, String(value));
+    });
+    return api.get<Page<AdminReview>>("/admin/reviews" + (query.size ? "?" + query : ""));
+  },
+  moderateReview: (id: number, status: "PUBLISHED" | "REMOVED") => api.patch(`/admin/reviews/${id}/status`, { status }),
+  disputes: (params: Record<string, string | number | undefined> = {}) => {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== "") query.set(key, String(value));
+    });
+    return api.get<Page<AdminDispute>>("/admin/disputes" + (query.size ? "?" + query : ""));
+  },
+  resolveDispute: (id: number, body: { status: "RESOLVED" | "REJECTED"; resolution: string }) =>
+    api.patch(`/admin/disputes/${id}`, body),
+};
+
+export type AdminBooking = {
+  id: number;
+  buyer: string;
+  seller: string;
+  service: string | null;
+  event: string | null;
+  amount: number;
+  commission: number | null;
+  commissionExpected: number | null;
+  commissionRate: number;
+  sellerNet: number | null;
+  date: string | null;
+  status: string;
+  paymentStatus: string;
+  createdAt: string;
+};
+
+export type AdminPayment = {
+  id: number;
+  bookingId: number;
+  buyer: string;
+  seller: string;
+  amount: number;
+  buyerFee: number;
+  method: string;
+  status: string;
+  createdAt: string;
+};
+
+export type AdminCommission = {
+  id: number;
+  bookingId: number;
+  seller: string;
+  bookingAmount: number;
+  rate: number;
+  commission: number;
+  sellerNet: number;
+  createdAt: string;
+};
+
+export type AdminUser = {
+  id: number;
+  name: string;
+  email: string;
+  phone: string | null;
+  city: string | null;
+  role: string;
+  status: string;
+  joined: string;
+  events: number;
+  bookings: number;
+  businessName: string | null;
+  isVerified: boolean | null;
+};
+
+export type AdminEvent = {
+  id: number;
+  name: string;
+  category: string;
+  eventDate: string;
+  eventTime: string;
+  location: string;
+  guests: number;
+  budget: string | number;
+  status: string;
+  organizer: string;
+  buyerId: number;
+  servicesCount: number;
+};
+
+export type AdminReview = {
+  id: number;
+  bookingId: number;
+  buyer: string;
+  seller: string;
+  service: string | null;
+  rating: number;
+  comment: string;
+  status: string;
+  createdAt: string;
+};
+
+export type AdminDispute = {
+  id: number;
+  bookingId: number;
+  buyer: string;
+  seller: string;
+  raisedBy: string;
+  reason: string;
+  status: string;
+  resolution: string | null;
+  createdAt: string;
+};
+
+export type AdminReports = {
+  months: number;
+  monthly: Array<{ month: string; bookings: number; completedBookings: number; revenue: number; commission: number }>;
+  topSellers: Array<{ sellerId: number; name: string; completedBookings: number; revenue: number }>;
+  users: { buyers: number; sellers: number; admins: number };
+};
+
+export const buyerStatsApi = {
+  stats: () =>
+    api.get<{
+      totalEvents: number;
+      upcomingEvents: number;
+      pendingRequests: number;
+      quotesReceived: number;
+      activeBookings: number;
+      completedBookings: number;
+      totalSpent: number;
+    }>("/buyer/stats"),
+};

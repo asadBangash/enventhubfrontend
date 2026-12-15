@@ -1,60 +1,91 @@
-import { useState } from 'react';
-
-const FILTERS = ['7 Days', '30 Days', '3 Months', '1 Year'];
+import { useEffect, useState } from 'react';
+import { adminApi, type AdminReports } from '../../api/client';
 
 export default function AdminReports() {
-  const [period, setPeriod] = useState('30 Days');
+  const [months, setMonths] = useState(6);
+  const [data, setData] = useState<AdminReports | null>(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    setError('');
+    adminApi
+      .reports(months)
+      .then(setData)
+      .catch((err) => setError(err instanceof Error ? err.message : 'Could not load reports.'));
+  }, [months]);
+
+  const latest = data?.monthly[data.monthly.length - 1];
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <h1 className="text-2xl font-extrabold text-[#0f1f3d]">Reports</h1>
-        <div className="flex gap-2 bg-white border border-slate-200 rounded-xl p-1">
-          {FILTERS.map((f) => (
-            <button key={f} onClick={() => setPeriod(f)} className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${period === f ? 'bg-violet-500 text-white' : 'text-slate-500 hover:text-slate-700'}`}>{f}</button>
+        <select value={months} onChange={(e) => setMonths(Number(e.target.value))} className="text-sm border border-slate-200 rounded-xl px-3 py-2">
+          {[3, 6, 12].map((m) => (
+            <option key={m} value={m}>
+              Last {m} months
+            </option>
           ))}
-        </div>
+        </select>
       </div>
+      {error && (
+        <p role="alert" className="text-sm text-red-600">
+          {error}
+        </p>
+      )}
+      {!data && !error && <p className="text-sm text-slate-500">Loading...</p>}
 
-      {/* Summary stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
-        {[
-          { label: 'New Users', value: '1,240', sub: `in last ${period}` },
-          { label: 'Events Created', value: '340', sub: `in last ${period}` },
-          { label: 'Bookings', value: '520', sub: `in last ${period}` },
-          { label: 'Revenue', value: 'Rs. 2.4M', sub: `in last ${period}` },
-          { label: 'Commission', value: 'Rs. 240K', sub: '10% of revenue' },
-          { label: 'Popular Service', value: 'Photography', sub: '35% of bookings' },
-        ].map((s) => (
-          <div key={s.label} className="bg-white rounded-2xl border border-slate-100 p-5">
-            <div className="text-xl font-extrabold text-[#0f1f3d] mb-0.5">{s.value}</div>
-            <div className="text-sm font-bold text-slate-600">{s.label}</div>
-            <div className="text-xs text-slate-400 mt-0.5">{s.sub}</div>
-          </div>
-        ))}
-      </div>
-
-      {/* Booking by category */}
-      <div className="bg-white rounded-2xl border border-slate-100 p-6">
-        <h2 className="font-bold text-[#0f1f3d] mb-5">Bookings by Service Category</h2>
-        <div className="space-y-3">
-          {[
-            { cat: 'Photography', count: 182, pct: 35 },
-            { cat: 'Catering', count: 130, pct: 25 },
-            { cat: 'Decoration', count: 104, pct: 20 },
-            { cat: 'Sound & AV', count: 62, pct: 12 },
-            { cat: 'Other', count: 42, pct: 8 },
-          ].map((r) => (
-            <div key={r.cat} className="flex items-center gap-4">
-              <div className="w-28 text-sm text-slate-600 font-medium">{r.cat}</div>
-              <div className="flex-1 h-3 bg-slate-100 rounded-full overflow-hidden">
-                <div className="h-full bg-violet-500 rounded-full" style={{ width: `${r.pct}%` }} />
+      {data && (
+        <>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              { label: 'Buyers', value: String(data.users.buyers) },
+              { label: 'Sellers', value: String(data.users.sellers) },
+              { label: 'Bookings (latest month)', value: String(latest?.bookings ?? 0) },
+              { label: 'Commission (latest month)', value: `Rs. ${(latest?.commission ?? 0).toLocaleString()}` },
+            ].map((s) => (
+              <div key={s.label} className="bg-white rounded-2xl border border-slate-100 p-5">
+                <div className="text-xl font-extrabold text-[#0f1f3d] mb-0.5">{s.value}</div>
+                <div className="text-sm text-slate-500">{s.label}</div>
               </div>
-              <div className="w-20 text-right text-sm font-semibold text-[#0f1f3d]">{r.count} <span className="text-slate-400 font-normal">({r.pct}%)</span></div>
+            ))}
+          </div>
+
+          <div className="bg-white rounded-2xl border border-slate-100 p-6">
+            <h2 className="font-bold text-[#0f1f3d] mb-5">Monthly commission</h2>
+            <div className="flex items-end gap-2 h-40">
+              {data.monthly.map((row) => (
+                <div key={row.month} className="flex-1 flex flex-col items-center gap-1 min-w-0">
+                  <span className="text-[10px] text-slate-400 truncate w-full text-center">{row.month}</span>
+                  <div
+                    className="w-full bg-violet-500 rounded-t-lg min-h-[4px]"
+                    style={{
+                      height: `${Math.max(4, (row.commission / Math.max(...data.monthly.map((m) => m.commission), 1)) * 100)}%`,
+                    }}
+                  />
+                  <span className="text-[10px] text-slate-500">{row.commission}</span>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </div>
+          </div>
+
+          {data.topSellers.length > 0 && (
+            <div className="bg-white rounded-2xl border border-slate-100 p-6">
+              <h2 className="font-bold text-[#0f1f3d] mb-4">Top sellers by completed revenue</h2>
+              <ul className="space-y-2 text-sm">
+                {data.topSellers.map((s) => (
+                  <li key={s.sellerId} className="flex justify-between border-b border-slate-100 pb-2">
+                    <span className="font-semibold text-slate-700">{s.name}</span>
+                    <span className="text-slate-500">
+                      {s.completedBookings} bookings · Rs. {s.revenue.toLocaleString()}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }

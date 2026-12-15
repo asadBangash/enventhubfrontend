@@ -1,55 +1,184 @@
-const SELLERS = [
-  { id: 'S-001', business: 'Lens & Light Studio', owner: 'Muhammad Ali', category: 'Photography', rating: 4.9, status: 'Verified', bookings: 340, city: 'Lahore' },
-  { id: 'S-002', business: 'Grand Feast Co.', owner: 'Tariq Ahmed', category: 'Catering', rating: 4.8, status: 'Verified', bookings: 280, city: 'Karachi' },
-  { id: 'S-003', business: 'Bloom & Décor', owner: 'Ayesha Khan', category: 'Decoration', rating: 4.9, status: 'Verified', bookings: 520, city: 'Lahore' },
-  { id: 'S-004', business: 'Royal Venues', owner: 'Kamran Shah', category: 'Venue', rating: 0, status: 'Pending', bookings: 0, city: 'Islamabad' },
-];
+import { useCallback, useEffect, useState } from 'react';
+import Modal from '../../components/Modal';
+import { adminApi, type AdminSeller } from '../../api/client';
+
+const verificationLabel: Record<string, string> = {
+  submitted: 'Pending approval',
+  approved: 'Verified',
+  rejected: 'Rejected',
+  not_submitted: 'Not submitted',
+};
 
 export default function AdminSellers() {
-  const [action, setAction] = useState<{ type: 'view' | 'suspend'; seller: (typeof SELLERS)[number] } | null>(null);
+  const [sellers, setSellers] = useState<AdminSeller[]>([]);
+  const [filter, setFilter] = useState<'submitted' | 'approved' | 'all'>('submitted');
+  const [error, setError] = useState('');
+  const [busyId, setBusyId] = useState<number | null>(null);
+  const [rejecting, setRejecting] = useState<AdminSeller | null>(null);
+  const [rejectNote, setRejectNote] = useState('');
+
+  const load = useCallback(async () => {
+    setError('');
+    try {
+      const params = filter === 'all' ? {} : { verification: filter };
+      const page = await adminApi.sellers({ ...params, pageSize: 100 });
+      setSellers(page.items);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not load sellers.');
+    }
+  }, [filter]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const decide = async (seller: AdminSeller, decision: 'approved' | 'rejected', reviewNote?: string) => {
+    setBusyId(seller.id);
+    setError('');
+    try {
+      await adminApi.decideSeller(seller.id, { decision, reviewNote });
+      setRejecting(null);
+      setRejectNote('');
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Action failed.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-extrabold text-[#0f1f3d]">Sellers Management</h1>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <h1 className="text-2xl font-extrabold text-[#0f1f3d]">Sellers Management</h1>
+        <select
+          value={filter}
+          onChange={(e) => setFilter(e.target.value as typeof filter)}
+          className="text-sm border border-slate-200 rounded-xl px-3 py-2"
+        >
+          <option value="submitted">Pending approval</option>
+          <option value="approved">Verified</option>
+          <option value="all">All sellers</option>
+        </select>
+      </div>
+
+      {error && (
+        <p role="alert" className="text-sm text-red-600">
+          {error}
+        </p>
+      )}
+
       <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-slate-50">
               <tr>
-                {['ID', 'Business', 'Owner', 'Category', 'City', 'Rating', 'Bookings', 'Status', 'Actions'].map((h) => (
-                  <th key={h} className="text-left text-xs font-bold text-slate-500 px-5 py-3 uppercase tracking-wide whitespace-nowrap">{h}</th>
+                {['ID', 'Business', 'Owner', 'Email', 'City', 'Joined', 'Bookings', 'Status', 'Actions'].map((h) => (
+                  <th key={h} className="text-left text-xs font-bold text-slate-500 px-5 py-3 uppercase tracking-wide whitespace-nowrap">
+                    {h}
+                  </th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {SELLERS.map((s) => (
-                <tr key={s.id} className="border-t border-slate-100 hover:bg-slate-50 transition-colors">
-                  <td className="px-5 py-4 text-xs font-bold text-slate-400">{s.id}</td>
-                  <td className="px-5 py-4 font-semibold text-sm text-[#0f1f3d]">{s.business}</td>
-                  <td className="px-5 py-4 text-sm text-slate-600">{s.owner}</td>
-                  <td className="px-5 py-4 text-sm text-slate-600">{s.category}</td>
-                  <td className="px-5 py-4 text-sm text-slate-500">{s.city}</td>
-                  <td className="px-5 py-4 text-sm font-semibold">{s.rating > 0 ? `${s.rating} ⭐` : '—'}</td>
-                  <td className="px-5 py-4 text-sm">{s.bookings}</td>
-                  <td className="px-5 py-4">
-                    <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${s.status === 'Verified' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>{s.status}</span>
-                  </td>
-                  <td className="px-5 py-4">
-                    <div className="flex gap-2">
-                      <button onClick={() => setAction({ type: 'view', seller: s })} className="text-xs text-[#c89445] hover:underline font-semibold">View</button>
-                      <button onClick={() => setAction({ type: 'suspend', seller: s })} className="text-xs text-red-400 hover:underline font-semibold">Suspend</button>
-                    </div>
+              {sellers.length === 0 && (
+                <tr>
+                  <td colSpan={9} className="px-5 py-8 text-sm text-slate-500 text-center">
+                    No sellers in this view.
                   </td>
                 </tr>
-              ))}
+              )}
+              {sellers.map((s) => {
+                const v = s.verificationStatus || 'not_submitted';
+                const pending = v === 'submitted';
+                const canApprove = !s.isVerified;
+                return (
+                  <tr key={s.id} className="border-t border-slate-100 hover:bg-slate-50 transition-colors">
+                    <td className="px-5 py-4 text-xs font-bold text-slate-400">#{s.id}</td>
+                    <td className="px-5 py-4 font-semibold text-sm text-[#0f1f3d]">{s.businessName || '—'}</td>
+                    <td className="px-5 py-4 text-sm text-slate-600">{s.owner}</td>
+                    <td className="px-5 py-4 text-sm text-slate-500">{s.email}</td>
+                    <td className="px-5 py-4 text-sm text-slate-500">{s.location || '—'}</td>
+                    <td className="px-5 py-4 text-sm text-slate-500 whitespace-nowrap">{new Date(s.joined).toLocaleDateString()}</td>
+                    <td className="px-5 py-4 text-sm">{s.bookings}</td>
+                    <td className="px-5 py-4">
+                      <span
+                        className={`text-xs font-bold px-2.5 py-1 rounded-full ${
+                          v === 'approved' ? 'bg-emerald-50 text-emerald-700' : pending ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-600'
+                        }`}
+                      >
+                        {verificationLabel[v] || v}
+                      </span>
+                    </td>
+                    <td className="px-5 py-4">
+                      {canApprove || pending ? (
+                        <div className="flex gap-2">
+                          {canApprove && (
+                            <button
+                              type="button"
+                              disabled={busyId === s.id}
+                              onClick={() => void decide(s, 'approved')}
+                              className="text-xs text-emerald-600 hover:underline font-semibold disabled:opacity-50"
+                            >
+                              Approve
+                            </button>
+                          )}
+                          {pending && (
+                            <button
+                              type="button"
+                              disabled={busyId === s.id}
+                              onClick={() => setRejecting(s)}
+                              className="text-xs text-red-500 hover:underline font-semibold disabled:opacity-50"
+                            >
+                              Reject
+                            </button>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="text-xs text-slate-400">—</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
       </div>
-      <Modal open={Boolean(action)} title={action?.type === 'view' ? 'Seller details' : 'Suspend seller'} confirmLabel={action?.type === 'suspend' ? 'Suspend Seller' : undefined} tone="danger" onClose={() => setAction(null)}>
-        {action?.type === 'view' ? <div className="space-y-4"><div><p className="text-lg font-extrabold text-[#0f1f3d]">{action.seller.business}</p><p className="text-xs text-slate-400">{action.seller.owner} · {action.seller.city}</p></div><div className="grid grid-cols-2 gap-3">{[['Category', action.seller.category], ['Verification', action.seller.status], ['Services', '7 active'], ['Reviews', '128'], ['Bookings', String(action.seller.bookings)], ['Earnings', 'Rs. 1.24M']].map(([label, value]) => <div key={label} className="bg-slate-50 rounded-xl p-3"><p className="text-xs text-slate-400">{label}</p><p className="font-bold text-slate-700 mt-1">{value}</p></div>)}</div><p className="text-xs text-slate-500">Portfolio includes 24 verified event projects.</p></div> : <div><p className="font-bold text-slate-800">Are you sure you want to suspend this seller?</p><p className="mt-2">Their services will be unavailable while the account is suspended.</p></div>}
+
+      <Modal
+        open={Boolean(rejecting)}
+        title="Reject seller registration"
+        confirmLabel="Confirm reject"
+        tone="danger"
+        onClose={() => {
+          setRejecting(null);
+          setRejectNote('');
+        }}
+        onConfirm={() => {
+          if (!rejecting) return;
+          const note = rejectNote.trim();
+          if (note.length < 3) {
+            setError('Please enter a rejection reason (at least 3 characters).');
+            return;
+          }
+          void decide(rejecting, 'rejected', note);
+        }}
+      >
+        <p className="text-sm text-slate-600 mb-3">
+          Reject <strong>{rejecting?.businessName}</strong>? The seller will be notified.
+        </p>
+        <label>
+          <span className="block text-xs font-bold text-slate-500 mb-1.5">Reason (required)</span>
+          <textarea
+            rows={4}
+            value={rejectNote}
+            onChange={(e) => setRejectNote(e.target.value)}
+            className="w-full border border-slate-200 rounded-xl p-3 text-sm resize-none"
+            placeholder="Explain why this account cannot be approved…"
+          />
+        </label>
       </Modal>
     </div>
   );
 }
-import { useState } from 'react';
-import Modal from '../../components/Modal';
