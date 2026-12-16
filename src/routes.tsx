@@ -36,6 +36,7 @@ import QuoteDetails from './pages/buyer/QuoteDetails.jsx.tsx';
 import Messages from './pages/buyer/Messages.jsx.tsx';
 import Booking from './pages/buyer/Booking.jsx.tsx';
 import BuyerBookings from './pages/buyer/BuyerBookings';
+import BookService from './pages/buyer/BookService';
 import Payment from './pages/buyer/Payment.jsx.tsx';
 import PaymentSuccess from './pages/buyer/PaymentSuccess';
 import Review from './pages/buyer/Review.jsx.tsx';
@@ -106,6 +107,7 @@ export const router = createBrowserRouter([
       { path: 'find-services', Component: FindServices },
       { path: 'provider/:id', Component: ProviderProfile },
       { path: 'request-quote', Component: RequestQuote },
+      { path: 'book-service', Component: BookService },
       { path: 'requests', Component: RequestsOffers },
       { path: 'quote-details', Component: QuoteDetails },
       { path: 'messages', Component: Messages },

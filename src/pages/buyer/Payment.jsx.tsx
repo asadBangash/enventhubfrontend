@@ -38,7 +38,7 @@ export default function Payment() {
     setBusy(true);
     try {
       await paymentApi.request(bookingId);
-      setNotice('Demo payment recorded. Commission was deducted for the platform; the seller can request a payout.');
+      setNotice('Demo payment recorded. Funds are held until you confirm event completion.');
       const fresh = await bookingApi.get(bookingId);
       setBooking(fresh);
     } catch (err) {
@@ -51,33 +51,61 @@ export default function Payment() {
   const provider = booking?.seller?.sellerProfile?.businessName || booking?.seller?.name || '—';
   const amount = booking ? Number(booking.amount) : 0;
   const paid = booking?.payment?.status === 'PAID';
-  const canPay = booking?.status === 'COMPLETED' && !paid;
+  const canPay = booking && ['CONFIRMED', 'IN_PROGRESS'].includes(booking.status) && !paid;
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
-      <h1 className="text-2xl font-extrabold text-[#0f1f3d]">Pay after service</h1>
-      <p className="text-sm text-slate-500">Pay the provider only after the booking is marked completed. Funds go to EventHub; commission is deducted automatically and the net amount is available for seller payout.</p>
+      <h1 className="text-2xl font-extrabold text-[#0f1f3d]">Secure checkout</h1>
+      <p className="text-sm text-slate-500">
+        Pay after the provider accepts your booking. Payment is authorized through Stripe and held until you confirm the event
+        completed; platform commission is calculated when funds are released.
+      </p>
 
       <div className="grid sm:grid-cols-5 gap-6">
         <div className="sm:col-span-3 bg-white rounded-2xl border border-slate-100 p-6 space-y-5">
           <h2 className="font-bold text-[#0f1f3d]">Stripe Checkout</h2>
-          {booking && booking.status !== 'COMPLETED' && (
-            <p className="text-sm text-amber-700 bg-amber-50 rounded-xl p-3">This booking is <strong>{booking.status}</strong>. Payment unlocks when the provider marks it completed.</p>
+          {booking && !['CONFIRMED', 'IN_PROGRESS'].includes(booking.status) && (
+            <p className="text-sm text-amber-700 bg-amber-50 rounded-xl p-3">
+              This booking is <strong>{booking.status}</strong>. Payment unlocks after the provider accepts your request.
+            </p>
           )}
-          {paid && <p className="text-sm text-emerald-700 bg-emerald-50 rounded-xl p-3">This booking is already paid ({booking.payment?.method}).</p>}
-          {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-          {notice && <p role="status" className="text-sm text-blue-700 bg-blue-50 rounded-xl p-3">{notice}</p>}
+          {paid && (
+            <p className="text-sm text-emerald-700 bg-emerald-50 rounded-xl p-3">
+              This booking is paid ({booking.payment?.method}
+              {booking.payment?.escrowState === 'HELD' ? ' — escrow held' : ''}).
+            </p>
+          )}
+          {error && (
+            <p role="alert" className="text-sm text-red-600">
+              {error}
+            </p>
+          )}
+          {notice && (
+            <p role="status" className="text-sm text-blue-700 bg-blue-50 rounded-xl p-3">
+              {notice}
+            </p>
+          )}
 
           {canPay && stripeEnabled && (
-            <button onClick={() => void payWithStripe()} disabled={busy} className="w-full bg-[#635bff] hover:bg-[#5449e0] text-white font-bold py-3.5 rounded-xl text-sm disabled:opacity-60">
+            <button
+              onClick={() => void payWithStripe()}
+              disabled={busy}
+              className="w-full bg-[#635bff] hover:bg-[#5449e0] text-white font-bold py-3.5 rounded-xl text-sm disabled:opacity-60"
+            >
               {busy ? 'Redirecting…' : 'Pay with Stripe →'}
             </button>
           )}
 
           {canPay && !stripeEnabled && (
             <>
-              <p className="text-xs text-slate-500">Stripe keys are not in server <code className="text-slate-600">.env</code>. Use demo payment for local testing.</p>
-              <button onClick={() => void payDemo()} disabled={busy} className="w-full bg-[#c89445] hover:bg-[#b27c32] text-white font-bold py-3.5 rounded-xl text-sm disabled:opacity-60">
+              <p className="text-xs text-slate-500">
+                Stripe keys are not configured on the server. Demo payment is for local testing only.
+              </p>
+              <button
+                onClick={() => void payDemo()}
+                disabled={busy}
+                className="w-full bg-[#c89445] hover:bg-[#b27c32] text-white font-bold py-3.5 rounded-xl text-sm disabled:opacity-60"
+              >
                 {busy ? 'Processing…' : 'Record demo payment'}
               </button>
             </>
@@ -105,9 +133,11 @@ function OrderSummary({ booking, provider, amount }: { booking: Booking | null; 
       <hr className="border-slate-100 my-3" />
       <div className="flex justify-between font-extrabold text-[#0f1f3d] text-base">
         <span>Amount</span>
-        <span>{booking?.currency || 'PKR'} {amount.toLocaleString()}</span>
+        <span>
+          {booking?.currency || 'PKR'} {amount.toLocaleString()}
+        </span>
       </div>
-      <p className="text-xs text-slate-400 pt-2">Platform commission (10%) is deducted from the seller&apos;s share after payment.</p>
+      <p className="text-xs text-slate-400 pt-2">Platform commission is applied when you confirm event completion and escrow is released.</p>
     </div>
   );
 }

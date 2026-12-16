@@ -73,10 +73,26 @@ export type Booking = {
   listingId: number | null;
   eventId?: number | null;
   eventDate: string | null;
+  eventTime?: string | null;
+  location?: string | null;
+  requirements?: string | null;
+  eventPhase?: string;
+  awaitingBuyerConfirmation?: boolean;
+  buyerConfirmedAt?: string | null;
+  rejectedReason?: string | null;
   amount: string | number;
   currency: string;
   status: string;
-  payment?: { id: number; method: string; amount: number; status: string } | null;
+  payoutStatus?: string | null;
+  payment?: {
+    id: number;
+    method: string;
+    amount: number;
+    status: string;
+    escrowState?: string;
+    capturedAt?: string | null;
+  } | null;
+  commission?: { rate: number; amount: number; sellerNet: number };
   listing?: { id: number; title: string; location: string | null } | null;
   buyer?: { id: number; name: string };
   seller?: { id: number; name: string; sellerProfile?: { businessName?: string | null } | null };
@@ -159,8 +175,22 @@ export const requestApi = {
 export const bookingApi = {
   list: () => api.get<Page<Booking>>("/bookings"),
   get: (id: number) => api.get<Booking>("/bookings/" + id),
-  create: (input: unknown) => api.post<Booking>("/bookings", input),
+  create: (input: {
+    listingId: number;
+    eventId?: number;
+    eventDate: string;
+    eventTime?: string;
+    location?: string;
+    requirements?: string;
+    packageTier?: "BASIC" | "STANDARD" | "PREMIUM";
+    amount?: number;
+  }) => api.post<Booking>("/bookings", input),
   updateStatus: (id: number, status: string, note?: string) => api.patch<Booking>("/bookings/" + id + "/status", { status, note }),
+  requestCompletion: (id: number) => api.post<Booking>("/bookings/" + id + "/request-completion"),
+  confirmCompletion: (id: number) => api.post<Booking>("/bookings/" + id + "/confirm-completion"),
+};
+export const disputeApi = {
+  create: (body: { bookingId: number; description: string }) => api.post("/disputes", body),
 };
 export const paymentApi = {
   config: () => api.get<{ stripeEnabled: boolean; publishableKey: string; currency: string }>("/payments/config"),
@@ -325,6 +355,10 @@ export const adminApi = {
     );
   },
   reports: (months = 6) => api.get<AdminReports>("/admin/reports?months=" + months),
+  commissionSettings: () =>
+    api.get<{ defaultRate: number; categoryRates: Record<string, number> }>("/admin/commission-settings"),
+  updateCommissionSettings: (body: { defaultRate?: number; categoryRates?: Record<string, number> }) =>
+    api.patch<{ defaultRate: number; categoryRates: Record<string, number> }>("/admin/commission-settings", body),
   users: (params: Record<string, string | number | undefined> = {}) => {
     const query = new URLSearchParams();
     Object.entries(params).forEach(([key, value]) => {

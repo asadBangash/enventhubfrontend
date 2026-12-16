@@ -78,6 +78,7 @@ export default function ProviderProfile() {
     : 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1200&h=400&fit=crop&auto=format';
   const featureList = useMemo(() => parseFeatures(listing?.features), [listing?.features]);
   const quoteHref = `/buyer/request-quote?listingId=${listingId}`;
+  const bookHref = `/buyer/book-service?listingId=${listingId}`;
 
   if (loading) return <p className="text-sm text-slate-500">Loading provider…</p>;
 
@@ -129,8 +130,11 @@ export default function ProviderProfile() {
               <button type="button" onClick={() => nav('/buyer/messages')} className="text-sm font-semibold border border-slate-200 text-[#0f1f3d] px-4 py-2 rounded-xl hover:bg-slate-50 transition-colors">
                 Message
               </button>
-              <button type="button" onClick={() => nav(quoteHref)} className="text-sm font-semibold bg-[#c89445] text-white px-4 py-2 rounded-xl hover:bg-[#b27c32] transition-colors">
-                Request Quote
+              <button type="button" onClick={() => nav(bookHref)} className="text-sm font-semibold bg-[#c89445] text-white px-4 py-2 rounded-xl hover:bg-[#b27c32] transition-colors">
+                Book now
+              </button>
+              <button type="button" onClick={() => nav(quoteHref)} className="text-sm font-semibold border border-[#c89445] text-[#c89445] px-4 py-2 rounded-xl hover:bg-[#c89445]/5 transition-colors">
+                Request quote
               </button>
             </div>
           </div>

@@ -5,6 +5,8 @@ export default function AdminCommissions() {
   const [items, setItems] = useState<AdminCommission[]>([]);
   const [summary, setSummary] = useState<{ totalCommission: number; totalSellerNet: number } | null>(null);
   const [error, setError] = useState('');
+  const [defaultRatePct, setDefaultRatePct] = useState(10);
+  const [settingsSaved, setSettingsSaved] = useState('');
 
   const load = useCallback(async () => {
     setError('');
@@ -19,7 +21,23 @@ export default function AdminCommissions() {
 
   useEffect(() => {
     void load();
+    adminApi
+      .commissionSettings()
+      .then((s) => setDefaultRatePct(Math.round(s.defaultRate * 100)))
+      .catch(() => undefined);
   }, [load]);
+
+  const saveRate = async () => {
+    setError('');
+    setSettingsSaved('');
+    try {
+      const res = await adminApi.updateCommissionSettings({ defaultRate: defaultRatePct / 100 });
+      setDefaultRatePct(Math.round(res.defaultRate * 100));
+      setSettingsSaved('Commission rate saved.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save commission rate.');
+    }
+  };
 
   const totalBookingValue = items.reduce((sum, row) => sum + row.bookingAmount, 0);
   const ratePct = items[0] ? Math.round(items[0].rate * 100) : 10;
@@ -32,6 +50,27 @@ export default function AdminCommissions() {
           {error}
         </p>
       )}
+      {settingsSaved && <p className="text-sm text-emerald-600">{settingsSaved}</p>}
+
+      <div className="bg-white rounded-2xl border border-slate-100 p-5 flex flex-wrap items-end gap-4">
+        <label className="text-sm">
+          <span className="block text-xs font-bold text-slate-500 mb-1">Platform commission (%)</span>
+          <input
+            type="number"
+            min={0}
+            max={50}
+            value={defaultRatePct}
+            onChange={(e) => setDefaultRatePct(Number(e.target.value))}
+            className="border border-slate-200 rounded-lg px-3 py-2 w-28"
+          />
+        </label>
+        <button type="button" onClick={() => void saveRate()} className="text-sm font-bold bg-[#0f1f3d] text-white px-4 py-2 rounded-lg">
+          Save rate
+        </button>
+        <p className="text-xs text-slate-500 w-full sm:w-auto">
+          Applied when a customer confirms event completion and escrow is released.
+        </p>
+      </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
@@ -63,7 +102,7 @@ export default function AdminCommissions() {
               {items.length === 0 && (
                 <tr>
                   <td colSpan={7} className="px-5 py-10 text-sm text-slate-500 text-center">
-                    Commission rows appear after an organizer completes payment for a booking.
+                    Commission rows appear after escrow is released (customer confirms event completion).
                   </td>
                 </tr>
               )}
