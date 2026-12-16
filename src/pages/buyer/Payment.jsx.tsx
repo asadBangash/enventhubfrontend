@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { bookingApi, paymentApi, type Booking } from '../../api/client';
+import HostedGatewayForm from '../../components/HostedGatewayForm';
+
+type PayMethod = 'stripe' | 'jazzcash' | 'easypaisa';
+
+type GatewayPayload = { action: string; method: string; fields: Record<string, string> };
 
 export default function Payment() {
   const [params] = useSearchParams();
@@ -8,26 +13,54 @@ export default function Payment() {
   const cancelled = params.get('cancelled');
   const [booking, setBooking] = useState<Booking | null>(null);
   const [stripeEnabled, setStripeEnabled] = useState(false);
+  const [jazzcashEnabled, setJazzcashEnabled] = useState(false);
+  const [easypaisaEnabled, setEasypaisaEnabled] = useState(false);
+  const [method, setMethod] = useState<PayMethod>('jazzcash');
+  const [gatewayForm, setGatewayForm] = useState<GatewayPayload | null>(null);
   const [notice, setNotice] = useState(cancelled ? 'Payment was cancelled. You can try again when ready.' : '');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    void paymentApi.config().then((c) => setStripeEnabled(c.stripeEnabled)).catch(() => setStripeEnabled(false));
+    void paymentApi
+      .config()
+      .then((c) => {
+        setStripeEnabled(c.stripeEnabled);
+        setJazzcashEnabled(c.jazzcashEnabled);
+        setEasypaisaEnabled(c.easypaisaEnabled);
+        if (c.jazzcashEnabled) setMethod('jazzcash');
+        else if (c.easypaisaEnabled) setMethod('easypaisa');
+        else if (c.stripeEnabled) setMethod('stripe');
+      })
+      .catch(() => undefined);
     if (bookingId) {
       bookingApi.get(bookingId).then(setBooking).catch((err) => setError(err instanceof Error ? err.message : 'Could not load booking.'));
     }
   }, [bookingId]);
 
-  const payWithStripe = async () => {
+  const pay = async () => {
     if (!bookingId) return;
     setError('');
     setBusy(true);
+    setGatewayForm(null);
     try {
-      const { url } = await paymentApi.checkout(bookingId);
-      window.location.href = url;
+      if (method === 'stripe') {
+        const { url } = await paymentApi.checkout(bookingId);
+        window.location.href = url;
+        return;
+      }
+      if (method === 'jazzcash') {
+        const payload = await paymentApi.jazzcashCheckout(bookingId);
+        setGatewayForm(payload);
+        setNotice('Redirecting to JazzCash…');
+        return;
+      }
+      const payload = await paymentApi.easypaisaCheckout(bookingId);
+      setGatewayForm(payload);
+      setNotice('Redirecting to EasyPaisa…');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not start Stripe checkout.');
+      setError(err instanceof Error ? err.message : 'Could not start payment.');
+    } finally {
       setBusy(false);
     }
   };
@@ -39,8 +72,7 @@ export default function Payment() {
     try {
       await paymentApi.request(bookingId);
       setNotice('Demo payment recorded. Funds are held until you confirm event completion.');
-      const fresh = await bookingApi.get(bookingId);
-      setBooking(fresh);
+      setBooking(await bookingApi.get(bookingId));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Payment failed.');
     } finally {
@@ -52,18 +84,20 @@ export default function Payment() {
   const amount = booking ? Number(booking.amount) : 0;
   const paid = booking?.payment?.status === 'PAID';
   const canPay = booking && ['CONFIRMED', 'IN_PROGRESS'].includes(booking.status) && !paid;
+  const anyGateway = stripeEnabled || jazzcashEnabled || easypaisaEnabled;
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
+      {gatewayForm && <HostedGatewayForm action={gatewayForm.action} method={gatewayForm.method} fields={gatewayForm.fields} />}
       <h1 className="text-2xl font-extrabold text-[#0f1f3d]">Secure checkout</h1>
       <p className="text-sm text-slate-500">
-        Pay after the provider accepts your booking. Payment is authorized through Stripe and held until you confirm the event
-        completed; platform commission is calculated when funds are released.
+        Pay after the provider accepts your booking. Pakistan wallets (JazzCash / EasyPaisa) or international cards (Stripe). Funds
+        stay held until you confirm the event completed.
       </p>
 
       <div className="grid sm:grid-cols-5 gap-6">
         <div className="sm:col-span-3 bg-white rounded-2xl border border-slate-100 p-6 space-y-5">
-          <h2 className="font-bold text-[#0f1f3d]">Stripe Checkout</h2>
+          <h2 className="font-bold text-[#0f1f3d]">Payment method</h2>
           {booking && !['CONFIRMED', 'IN_PROGRESS'].includes(booking.status) && (
             <p className="text-sm text-amber-700 bg-amber-50 rounded-xl p-3">
               This booking is <strong>{booking.status}</strong>. Payment unlocks after the provider accepts your request.
@@ -71,8 +105,8 @@ export default function Payment() {
           )}
           {paid && (
             <p className="text-sm text-emerald-700 bg-emerald-50 rounded-xl p-3">
-              This booking is paid ({booking.payment?.method}
-              {booking.payment?.escrowState === 'HELD' ? ' — escrow held' : ''}).
+              Paid via {booking.payment?.method}
+              {booking.payment?.escrowState === 'HELD' ? ' — held until completion' : ''}.
             </p>
           )}
           {error && (
@@ -86,25 +120,47 @@ export default function Payment() {
             </p>
           )}
 
-          {canPay && stripeEnabled && (
-            <button
-              onClick={() => void payWithStripe()}
-              disabled={busy}
-              className="w-full bg-[#635bff] hover:bg-[#5449e0] text-white font-bold py-3.5 rounded-xl text-sm disabled:opacity-60"
-            >
-              {busy ? 'Redirecting…' : 'Pay with Stripe →'}
-            </button>
+          {canPay && anyGateway && (
+            <div className="space-y-3">
+              <div className="grid gap-2">
+                {jazzcashEnabled && (
+                  <label className="flex items-center gap-3 border border-slate-200 rounded-xl p-3 cursor-pointer has-[:checked]:border-[#c89445]">
+                    <input type="radio" name="pay" checked={method === 'jazzcash'} onChange={() => setMethod('jazzcash')} />
+                    <span className="text-sm font-semibold">JazzCash (wallet / cards — Pakistan)</span>
+                  </label>
+                )}
+                {easypaisaEnabled && (
+                  <label className="flex items-center gap-3 border border-slate-200 rounded-xl p-3 cursor-pointer has-[:checked]:border-[#c89445]">
+                    <input type="radio" name="pay" checked={method === 'easypaisa'} onChange={() => setMethod('easypaisa')} />
+                    <span className="text-sm font-semibold">EasyPaisa (mobile account — Pakistan)</span>
+                  </label>
+                )}
+                {stripeEnabled && (
+                  <label className="flex items-center gap-3 border border-slate-200 rounded-xl p-3 cursor-pointer has-[:checked]:border-[#635bff]">
+                    <input type="radio" name="pay" checked={method === 'stripe'} onChange={() => setMethod('stripe')} />
+                    <span className="text-sm font-semibold">Stripe (international cards)</span>
+                  </label>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => void pay()}
+                disabled={busy}
+                className="w-full bg-[#0f1f3d] hover:bg-[#1a2f52] text-white font-bold py-3.5 rounded-xl text-sm disabled:opacity-60"
+              >
+                {busy ? 'Starting…' : 'Continue to payment'}
+              </button>
+            </div>
           )}
 
-          {canPay && !stripeEnabled && (
+          {canPay && !anyGateway && (
             <>
-              <p className="text-xs text-slate-500">
-                Stripe keys are not configured on the server. Demo payment is for local testing only.
-              </p>
+              <p className="text-xs text-slate-500">No live gateway is configured. Demo payment is for local testing only.</p>
               <button
+                type="button"
                 onClick={() => void payDemo()}
                 disabled={busy}
-                className="w-full bg-[#c89445] hover:bg-[#b27c32] text-white font-bold py-3.5 rounded-xl text-sm disabled:opacity-60"
+                className="w-full bg-[#c89445] text-white font-bold py-3.5 rounded-xl text-sm disabled:opacity-60"
               >
                 {busy ? 'Processing…' : 'Record demo payment'}
               </button>
@@ -112,9 +168,9 @@ export default function Payment() {
           )}
         </div>
 
-        <div className="sm:col-span-2 space-y-4">
+        <div className="sm:col-span-2">
           <div className="bg-white rounded-2xl border border-slate-100 p-5">
-            <h2 className="font-bold text-[#0f1f3d] mb-4">Order Summary</h2>
+            <h2 className="font-bold text-[#0f1f3d] mb-4">Order summary</h2>
             <OrderSummary booking={booking} provider={provider} amount={amount} />
           </div>
         </div>
@@ -137,7 +193,6 @@ function OrderSummary({ booking, provider, amount }: { booking: Booking | null; 
           {booking?.currency || 'PKR'} {amount.toLocaleString()}
         </span>
       </div>
-      <p className="text-xs text-slate-400 pt-2">Platform commission is applied when you confirm event completion and escrow is released.</p>
     </div>
   );
 }

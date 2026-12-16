@@ -20,12 +20,15 @@ export default function Earnings() {
   const [methodId, setMethodId] = useState<number | ''>('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [connect, setConnect] = useState<{ enabled: boolean; payoutsEnabled: boolean; detailsSubmitted: boolean } | null>(null);
 
   const load = async () => {
-    const [earnings, methods] = await Promise.all([
+    const [earnings, methods, connectStatus] = await Promise.all([
       sellerEarningsApi.list(),
       paymentMethodApi.list() as Promise<Array<{ id: number; label: string }>>,
+      payoutApi.stripeConnectStatus().catch(() => null),
     ]);
+    if (connectStatus) setConnect(connectStatus);
     setRows((earnings.items || []) as Tx[]);
     setSummary({
       revenue: Number(earnings.summary?.revenue || 0),
@@ -38,6 +41,16 @@ export default function Earnings() {
   };
 
   useEffect(() => { void load().catch((e) => setError(e instanceof Error ? e.message : 'Could not load earnings.')); }, []);
+
+  const startStripeConnect = async () => {
+    setError('');
+    try {
+      const { url } = await payoutApi.stripeConnectOnboard();
+      window.location.href = url;
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not start Stripe Connect.');
+    }
+  };
 
   const requestPayout = async () => {
     const value = Number(amount);
@@ -56,6 +69,25 @@ export default function Earnings() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-extrabold text-[#0f1f3d]">Earnings</h1>
+      {connect?.enabled && (
+        <div className="bg-white rounded-2xl border border-slate-100 p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="font-bold text-sm text-[#0f1f3d]">Stripe Connect (card bookings)</div>
+            <p className="text-xs text-slate-500 mt-1">
+              {connect.payoutsEnabled
+                ? 'Automatic transfers enabled for Stripe-paid bookings after customers confirm completion.'
+                : connect.detailsSubmitted
+                  ? 'Finish Stripe verification to receive automatic transfers.'
+                  : 'Link your Stripe account for automatic payouts on international card payments.'}
+            </p>
+          </div>
+          {!connect.payoutsEnabled && (
+            <button type="button" onClick={() => void startStripeConnect()} className="text-xs font-bold bg-[#635bff] text-white px-4 py-2 rounded-lg">
+              {connect.detailsSubmitted ? 'Continue Stripe setup' : 'Connect Stripe'}
+            </button>
+          )}
+        </div>
+      )}
       {error && <p className="text-sm text-red-600">{error}</p>}
       {notice && <p className="text-sm text-[#0a5c3e]">{notice}</p>}
 

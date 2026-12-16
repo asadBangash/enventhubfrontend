@@ -193,8 +193,25 @@ export const disputeApi = {
   create: (body: { bookingId: number; description: string }) => api.post("/disputes", body),
 };
 export const paymentApi = {
-  config: () => api.get<{ stripeEnabled: boolean; publishableKey: string; currency: string }>("/payments/config"),
+  config: () =>
+    api.get<{
+      stripeEnabled: boolean;
+      publishableKey: string;
+      currency: string;
+      jazzcashEnabled: boolean;
+      easypaisaEnabled: boolean;
+      stripeConnectEnabled: boolean;
+      pkrCheckout: boolean;
+    }>("/payments/config"),
   checkout: (bookingId: number) => api.post<{ url: string; sessionId: string }>("/payments/checkout", { bookingId }),
+  jazzcashCheckout: (bookingId: number) =>
+    api.post<{ action: string; method: string; fields: Record<string, string> }>("/payments/jazzcash/checkout", {
+      bookingId,
+    }),
+  easypaisaCheckout: (bookingId: number) =>
+    api.post<{ action: string; method: string; fields: Record<string, string> }>("/payments/easypaisa/checkout", {
+      bookingId,
+    }),
   confirmSession: (bookingId: number, sessionId: string) =>
     api.post<{ booking: Booking }>("/payments/confirm-session", { bookingId, sessionId }),
   request: (bookingId: number) => api.post("/payments", { bookingId, idempotencyKey: crypto.randomUUID() }),
@@ -208,6 +225,14 @@ export const paymentMethodApi = {
 };
 export const payoutApi = {
   balance: () => api.get<{ availableBalance: number; currency: string }>("/payouts/balance"),
+  stripeConnectStatus: () =>
+    api.get<{
+      enabled: boolean;
+      accountId: string | null;
+      detailsSubmitted: boolean;
+      payoutsEnabled: boolean;
+    }>("/payouts/stripe-connect/status"),
+  stripeConnectOnboard: () => api.post<{ url: string; accountId: string }>("/payouts/stripe-connect/onboard"),
   list: () => api.get<Page<Record<string, unknown>>>("/payouts"),
   create: (body: { amount: number; payoutMethodId?: number; note?: string }) => api.post("/payouts", body),
 };
