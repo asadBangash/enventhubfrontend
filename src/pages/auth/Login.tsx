@@ -1,7 +1,8 @@
-import { Fragment, useState, type FormEvent, type ReactNode } from 'react';
+import { Fragment, useCallback, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../../auth/AuthProvider';
 import EventHubLogo from '../../components/EventHubLogo';
+import GoogleSignInButton from '../../components/GoogleSignInButton';
 import Icon from '../../components/Icon';
 import './login.css';
 
@@ -24,7 +25,7 @@ const FEATURES = [
 
 export default function Login() {
   const nav = useNavigate();
-  const { login } = useAuth();
+  const { login, googleLogin } = useAuth();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState(() => localStorage.getItem(REMEMBER_KEY) ?? '');
@@ -39,10 +40,9 @@ export default function Login() {
     setBusy(true);
     try {
       const user = await login(email, password);
-      if (user.role !== role) throw new Error('This account does not have the selected role.');
       if (remember) localStorage.setItem(REMEMBER_KEY, email);
       else localStorage.removeItem(REMEMBER_KEY);
-      nav(user.role === 'admin' ? '/admin' : user.role === 'seller' ? '/seller' : '/buyer');
+      finishSignIn(user);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed.');
     } finally {
@@ -51,6 +51,27 @@ export default function Login() {
   };
 
   const roleLabel = ROLES.find((r) => r.id === role)?.label ?? 'Organizer';
+
+  const finishSignIn = (user: Awaited<ReturnType<typeof login>>) => {
+    if (user.role !== role) throw new Error('This account does not have the selected role.');
+    nav(user.role === 'admin' ? '/admin' : user.role === 'seller' ? '/seller' : '/buyer');
+  };
+
+  const handleGoogleCredential = useCallback(
+    async (credential: string) => {
+      setError('');
+      setBusy(true);
+      try {
+        const user = await googleLogin(credential, role);
+        finishSignIn(user);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Google sign-in failed.');
+      } finally {
+        setBusy(false);
+      }
+    },
+    [googleLogin, role, nav],
+  );
 
   return (
     <div className="login-page flex min-h-dvh w-full flex-col overflow-x-hidden lg:h-dvh lg:flex-row lg:overflow-hidden">
@@ -163,14 +184,7 @@ export default function Login() {
               <div className="h-px flex-1 bg-[var(--lp-border)]" />
             </div>
 
-            <button
-              type="button"
-              onClick={() => window.alert('Google sign-in is not configured.')}
-              className="lp-btn-google flex items-center justify-center gap-3"
-            >
-              <GoogleIcon />
-              Continue with Google
-            </button>
+            <GoogleSignInButton onCredential={(c) => void handleGoogleCredential(c)} disabled={busy} />
 
             <p className="mt-6 text-center text-[15px] text-[var(--lp-muted)]">
               Don&apos;t have an account?{' '}
@@ -356,15 +370,4 @@ function LoginIcon({ className }: { className?: string }) {
 
 function Spinner() {
   return <span className="size-5 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden />;
-}
-
-function GoogleIcon() {
-  return (
-    <svg className="size-5" viewBox="0 0 24 24" aria-hidden>
-      <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.5 5.5 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z" />
-      <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z" />
-      <path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8l4-3.1z" />
-      <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z" />
-    </svg>
-  );
 }

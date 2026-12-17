@@ -115,8 +115,11 @@ export type ServiceRequest = {
 };
 export type Offer = { id: number; requestId: number; sellerId: number; amount: string | number; currency: string; description: string; status: string; seller?: { name: string } };
 export const authApi = {
+  config: () => api.get<{ googleEnabled: boolean; googleClientId: string }>("/auth/config"),
   me: () => api.get<User>("/auth/me"),
   login: (email: string, password: string) => api.post<User>("/auth/login", { email, password }),
+  googleLogin: (credential: string, role: "buyer" | "seller") =>
+    api.post<User>("/auth/google", { credential, role }),
   register: (input: {
     name: string;
     email: string;
@@ -282,6 +285,8 @@ export const sellerApi = {
 export const userApi = {
   profile: () => api.get<User>("/users/me"),
   updateProfile: (input: unknown) => api.patch<User>("/users/me", input),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    api.patch<null>("/users/me/password", { currentPassword, newPassword }),
 };
 export const reviewApi = {
   list: (sellerId?: number) => api.get<Page<Record<string, unknown>>>("/reviews" + (sellerId ? "?sellerId=" + sellerId : "")),

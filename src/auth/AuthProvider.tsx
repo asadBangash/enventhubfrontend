@@ -6,6 +6,7 @@ type AuthContextValue = {
   user: User | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<User>;
+  googleLogin: (credential: string, role: "buyer" | "seller") => Promise<User>;
   register: (input: { name: string; email: string; password: string; role: "buyer" | "seller" }) => Promise<User>;
   logout: () => Promise<void>;
   refresh: () => Promise<User | null>;
@@ -24,6 +25,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthContextValue>(() => ({
     user, loading, refresh,
     login: async (email, password) => { const next = await authApi.login(email, password); setUser(next); return next; },
+    googleLogin: async (credential, role) => { const next = await authApi.googleLogin(credential, role); setUser(next); return next; },
     register: async (input) => { const next = await authApi.register(input); setUser(next); return next; },
     logout: async () => { try { await authApi.logout(); } finally { setUser(null); } },
   }), [user, loading, refresh]);
