@@ -105,7 +105,7 @@ export default function CustomerRequests() {
               <div className="flex gap-3 flex-wrap">
                 <button
                   type="button"
-                  onClick={() => nav('/seller/messages?recipientId=' + active.buyerId)}
+                  onClick={() => nav(`/seller/messages?to=${active.buyerId}&name=${encodeURIComponent(active.buyer?.name || 'Organizer')}`)}
                   className="flex-1 min-w-[8rem] text-sm font-semibold border border-slate-200 text-slate-700 py-2.5 rounded-xl inline-flex items-center justify-center gap-1.5"
                 >
                   <Icon name="message" className="size-4" />

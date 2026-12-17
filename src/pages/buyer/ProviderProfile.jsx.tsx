@@ -127,7 +127,15 @@ export default function ProviderProfile() {
               </div>
             </div>
             <div className="flex gap-2">
-              <button type="button" onClick={() => nav('/buyer/messages')} className="text-sm font-semibold border border-slate-200 text-[#0f1f3d] px-4 py-2 rounded-xl hover:bg-slate-50 transition-colors">
+              <button
+                type="button"
+                onClick={() => {
+                  const sellerId = listing.sellerId ?? listing.seller?.id;
+                  if (sellerId) nav(`/buyer/messages?to=${sellerId}&name=${encodeURIComponent(sellerName)}`);
+                  else nav('/buyer/messages');
+                }}
+                className="text-sm font-semibold border border-slate-200 text-[#0f1f3d] px-4 py-2 rounded-xl hover:bg-slate-50 transition-colors"
+              >
                 Message
               </button>
               <button type="button" onClick={() => nav(bookHref)} className="text-sm font-semibold bg-[#c89445] text-white px-4 py-2 rounded-xl hover:bg-[#b27c32] transition-colors">
