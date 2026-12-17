@@ -6,13 +6,13 @@ export default function AdminSettings() {
       <h1 className="text-2xl font-extrabold text-[#0f1f3d]">Platform settings</h1>
       <p className="text-sm text-slate-500">Superadmin controls for payments, commissions, and platform behaviour.</p>
 
-      <motionCard
+      <SettingsLinkCard
         title="Payment gateways"
-        desc="Enable JazzCash, EasyPaisa, Stripe, and demo/test payments. Credentials are stored securely on the server (masked when viewing)."
+        desc="Enable JazzCash, EasyPaisa, and Stripe. Demo mode uses Stripe Checkout with test cards (4242…)."
         href="/admin/payment-settings"
         cta="Configure gateways"
       />
-      <motionCard
+      <SettingsLinkCard
         title="Commission rates"
         desc="Set default platform commission and view recorded commission from completed bookings."
         href="/admin/commissions"
@@ -26,7 +26,7 @@ export default function AdminSettings() {
   );
 }
 
-function motionCard({ title, desc, href, cta }: { title: string; desc: string; href: string; cta: string }) {
+function SettingsLinkCard({ title, desc, href, cta }: { title: string; desc: string; href: string; cta: string }) {
   return (
     <div className="bg-white rounded-2xl border border-slate-100 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>

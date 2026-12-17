@@ -12,6 +12,7 @@ const SIDEBAR_LINKS: { label: string; href: string; icon: IconName }[] = [
   { label: 'Events', href: '/admin/events', icon: 'calendar' },
   { label: 'Bookings', href: '/admin/bookings', icon: 'booking' },
   { label: 'Payments', href: '/admin/payments', icon: 'card' },
+  { label: 'Gateways', href: '/admin/payment-settings', icon: 'card' },
   { label: 'Commissions', href: '/admin/commissions', icon: 'wallet' },
   { label: 'Reviews', href: '/admin/reviews', icon: 'star' },
   { label: 'Disputes', href: '/admin/disputes', icon: 'warning' },

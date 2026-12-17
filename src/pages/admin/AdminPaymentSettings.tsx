@@ -59,8 +59,8 @@ export default function AdminPaymentSettings() {
 
       <section className="bg-white rounded-2xl border border-slate-100 p-5 space-y-4">
         <Toggle
-          label="Demo / test payments"
-          hint="Allows Record demo payment on checkout (escrow test flow, no real gateway)."
+          label="Demo mode (Stripe test cards)"
+          hint="Checkout shows Stripe with test Visa 4242 4242 4242 4242. Requires valid pk_test_ / sk_test_ keys below or in server env."
           checked={form.demoEnabled}
           onChange={(v) => setForm({ ...form, demoEnabled: v })}
         />
@@ -97,7 +97,14 @@ export default function AdminPaymentSettings() {
         <Field label="Default mobile" placeholder="03001234567" value={form.easypaisa.defaultMobile} onChange={(v) => patch(form, setForm, 'easypaisa', { defaultMobile: v })} />
       </GatewayCard>
 
-      <GatewayCard title="Stripe (international cards)">
+      <GatewayCard title="Stripe (cards — demo & live)">
+        <p className="text-xs text-slate-500">
+          Get test keys from{' '}
+          <a href="https://dashboard.stripe.com/test/apikeys" className="text-[#635bff] underline" target="_blank" rel="noreferrer">
+            Stripe Dashboard → API keys (test mode)
+          </a>
+          . Use card 4242 4242 4242 4242 at checkout.
+        </p>
         <Toggle label="Enabled" checked={form.stripe.enabled} onChange={(v) => patch(form, setForm, 'stripe', { enabled: v })} />
         <Field label="Publishable key" placeholder="pk_test_…" value={form.stripe.publishableKey} onChange={(v) => patch(form, setForm, 'stripe', { publishableKey: v })} />
         <Field label="Secret key" placeholder="sk_test_…" value={form.stripe.secretKey} onChange={(v) => patch(form, setForm, 'stripe', { secretKey: v })} secret />

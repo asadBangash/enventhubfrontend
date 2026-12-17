@@ -202,6 +202,8 @@ export const paymentApi = {
       easypaisaEnabled: boolean;
       stripeConnectEnabled: boolean;
       demoEnabled: boolean;
+      demoUsesStripe: boolean;
+      stripeTestCardHint?: string;
       pkrCheckout: boolean;
     }>("/payments/config"),
   checkout: (bookingId: number) => api.post<{ url: string; sessionId: string }>("/payments/checkout", { bookingId }),
