@@ -30,15 +30,12 @@ export default function AdminSettings() {
           href="/admin/commissions"
           cta="Open commissions"
         />
-        <div className="bg-white rounded-2xl border border-slate-100 p-6">
-          <h3 className="font-bold text-[#0f1f3d]">Google sign-in</h3>
-          <p className="text-sm text-slate-500 mt-1">
-            Add <code className="text-xs bg-slate-100 px-1 rounded">GOOGLE_CLIENT_ID</code> to the backend on Hostinger (OAuth 2.0 Web client). Authorized
-            JavaScript origins must include your frontend URL (for example{' '}
-            <code className="text-xs bg-slate-100 px-1 rounded">https://eventhubfrontend.ayelectronicss.com</code>). The login page reads the client ID from{' '}
-            <code className="text-xs bg-slate-100 px-1 rounded">GET /api/auth/config</code>.
-          </p>
-        </div>
+        <SettingsLinkCard
+          title="Google sign-in"
+          desc="Paste your OAuth Web client ID under Gateways (Google section) or set GOOGLE_CLIENT_ID on the server."
+          href="/admin/payment-settings"
+          cta="Configure Google"
+        />
       </motionSection>
 
       <SettingsPage title="Platform preferences" groups={ADMIN_GROUPS} accent="blue" />

@@ -16,6 +16,7 @@ export default function Payment() {
   const [jazzcashEnabled, setJazzcashEnabled] = useState(false);
   const [easypaisaEnabled, setEasypaisaEnabled] = useState(false);
   const [demoUsesStripe, setDemoUsesStripe] = useState(false);
+  const [stripeKeysMissing, setStripeKeysMissing] = useState(false);
   const [testCardHint, setTestCardHint] = useState('');
   const [method, setMethod] = useState<PayMethod>('stripe');
   const [gatewayForm, setGatewayForm] = useState<GatewayPayload | null>(null);
@@ -31,6 +32,7 @@ export default function Payment() {
         setJazzcashEnabled(c.jazzcashEnabled);
         setEasypaisaEnabled(c.easypaisaEnabled);
         setDemoUsesStripe(Boolean(c.demoUsesStripe));
+        setStripeKeysMissing(Boolean(c.stripeKeysMissing));
         setTestCardHint(c.stripeTestCardHint || '');
         if (c.stripeEnabled || c.demoUsesStripe) setMethod('stripe');
         else if (c.jazzcashEnabled) setMethod('jazzcash');
@@ -85,6 +87,24 @@ export default function Payment() {
   const amount = booking ? Number(booking.amount) : 0;
   const paid = booking?.payment?.status === 'PAID';
   const canPay = booking && ['CONFIRMED', 'IN_PROGRESS'].includes(booking.status) && !paid;
+  const paymentInProgress = booking?.payment?.status === 'PROCESSING';
+  const paymentBlocked = error.toLowerCase().includes('already in progress') || paymentInProgress;
+
+  const cancelPaymentAttempt = async () => {
+    if (!bookingId) return;
+    setError('');
+    setBusy(true);
+    try {
+      await paymentApi.abandon(bookingId);
+      const fresh = await bookingApi.get(bookingId);
+      setBooking(fresh);
+      setNotice('Payment attempt cancelled. Choose a method and try again.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not cancel payment.');
+    } finally {
+      setBusy(false);
+    }
+  };
   const cardAvailable = stripeEnabled || demoUsesStripe;
   const anyGateway = cardAvailable || jazzcashEnabled || easypaisaEnabled;
 
@@ -112,9 +132,19 @@ export default function Payment() {
             </p>
           )}
           {error && (
-            <p role="alert" className="text-sm text-red-600">
-              {error}
-            </p>
+            <div role="alert" className="text-sm text-red-600 space-y-2">
+              <p>{error}</p>
+              {paymentBlocked && (
+                <button
+                  type="button"
+                  onClick={() => void cancelPaymentAttempt()}
+                  disabled={busy}
+                  className="text-xs font-bold text-red-700 underline disabled:opacity-60"
+                >
+                  Cancel payment attempt and try again
+                </button>
+              )}
+            </div>
           )}
           {notice && (
             <p role="status" className="text-sm text-blue-700 bg-blue-50 rounded-xl p-3">
@@ -165,10 +195,16 @@ export default function Payment() {
           )}
 
           {canPay && !anyGateway && (
-            <p className="text-xs text-slate-500">
-              No payment methods are active. Superadmin: Admin → Gateways — enable Stripe and paste{' '}
-              <strong>pk_test_</strong> / <strong>sk_test_</strong> keys (or set them in server environment variables).
-            </p>
+            <div className="text-xs text-slate-600 bg-amber-50 border border-amber-100 rounded-xl p-4 space-y-2">
+              <p className="font-semibold text-amber-900">Stripe test keys required</p>
+              <p>
+                Demo mode is on, but checkout needs Stripe <strong>pk_test_</strong> and <strong>sk_test_</strong> keys. Superadmin →{' '}
+                <strong>Gateways</strong> → paste keys under Stripe, then Save.
+              </p>
+              {stripeKeysMissing && (
+                <p className="text-amber-800">Get keys from Stripe Dashboard (test mode) — card 4242 4242 4242 4242 at checkout.</p>
+              )}
+            </div>
           )}
         </div>
 

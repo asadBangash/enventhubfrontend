@@ -9,6 +9,8 @@ export default function AdminPaymentSettings() {
   const [live, setLive] = useState<PaymentGatewaySettings | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [googleClientId, setGoogleClientId] = useState('');
+  const [googleFromEnv, setGoogleFromEnv] = useState(false);
 
   const load = async () => {
     setError('');
@@ -19,7 +21,26 @@ export default function AdminPaymentSettings() {
 
   useEffect(() => {
     void load().catch((e) => setError(e instanceof Error ? e.message : 'Could not load payment settings.'));
+    void adminApi
+      .oauthSettings()
+      .then((o) => {
+        setGoogleClientId(o.googleClientId);
+        setGoogleFromEnv(o.googleFromEnv);
+      })
+      .catch(() => undefined);
   }, []);
+
+  const saveGoogle = async () => {
+    setError('');
+    try {
+      const o = await adminApi.updateOauthSettings({ googleClientId });
+      setGoogleClientId(o.googleClientId);
+      setGoogleFromEnv(o.googleFromEnv);
+      setNotice('Google sign-in settings saved. Refresh the login page.');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not save Google settings.');
+    }
+  };
 
   const save = async () => {
     if (!form) return;
@@ -56,6 +77,13 @@ export default function AdminPaymentSettings() {
       {notice && <p className="text-sm text-emerald-600">{notice}</p>}
 
       <StatusRow live={live} />
+
+      {live.stripeKeysMissing && (
+        <p className="text-sm text-amber-800 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">
+          Demo mode is on but Stripe is not ready. Paste <strong>pk_test_</strong> and <strong>sk_test_</strong> below and save — checkout will
+          show Stripe with test card 4242…
+        </p>
+      )}
 
       <section className="bg-white rounded-2xl border border-slate-100 p-5 space-y-4">
         <Toggle
@@ -115,6 +143,25 @@ export default function AdminPaymentSettings() {
           checked={form.stripe.connectEnabled}
           onChange={(v) => patch(form, setForm, 'stripe', { connectEnabled: v })}
         />
+      </GatewayCard>
+
+      <GatewayCard title="Google sign-in (OAuth)">
+        <p className="text-xs text-slate-500">
+          OAuth 2.0 Web client ID from Google Cloud. Authorized JavaScript origin:{' '}
+          <code className="bg-slate-100 px-1 rounded">https://eventhubfrontend.ayelectronicss.com</code>
+          {googleFromEnv && (
+            <span className="block mt-1 text-emerald-700">GOOGLE_CLIENT_ID is set on the server; it overrides this field when present.</span>
+          )}
+        </p>
+        <Field
+          label="Google Client ID"
+          placeholder="123456789-abc.apps.googleusercontent.com"
+          value={googleClientId}
+          onChange={setGoogleClientId}
+        />
+        <button type="button" onClick={() => void saveGoogle()} className="bg-[#c89445] text-white font-bold px-5 py-2.5 rounded-xl text-sm">
+          Save Google sign-in
+        </button>
       </GatewayCard>
 
       <button type="button" onClick={() => void save()} className="bg-[#0f1f3d] text-white font-bold px-6 py-3 rounded-xl text-sm">

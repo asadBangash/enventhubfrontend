@@ -206,9 +206,11 @@ export const paymentApi = {
       stripeConnectEnabled: boolean;
       demoEnabled: boolean;
       demoUsesStripe: boolean;
+      stripeKeysMissing?: boolean;
       stripeTestCardHint?: string;
       pkrCheckout: boolean;
     }>("/payments/config"),
+  abandon: (bookingId: number) => api.post<{ released: boolean }>("/payments/abandon", { bookingId }),
   checkout: (bookingId: number) => api.post<{ url: string; sessionId: string }>("/payments/checkout", { bookingId }),
   jazzcashCheckout: (bookingId: number) =>
     api.post<{ action: string; method: string; fields: Record<string, string> }>("/payments/jazzcash/checkout", {
@@ -395,6 +397,9 @@ export const adminApi = {
   paymentSettings: () => api.get<PaymentGatewaySettings>("/admin/payment-settings"),
   updatePaymentSettings: (body: PaymentGatewaySettings["settings"]) =>
     api.patch<PaymentGatewaySettings>("/admin/payment-settings", body),
+  oauthSettings: () => api.get<{ googleClientId: string; googleFromEnv: boolean }>("/admin/oauth-settings"),
+  updateOauthSettings: (body: { googleClientId: string }) =>
+    api.patch<{ googleClientId: string; googleFromEnv: boolean }>("/admin/oauth-settings", body),
   users: (params: Record<string, string | number | undefined> = {}) => {
     const query = new URLSearchParams();
     Object.entries(params).forEach(([key, value]) => {
@@ -436,6 +441,8 @@ export type PaymentGatewaySettings = {
   jazzcashEnabled: boolean;
   easypaisaEnabled: boolean;
   stripeConnectEnabled: boolean;
+  stripeKeysMissing?: boolean;
+  stripeKeysInDb?: boolean;
   settings: {
     demoEnabled: boolean;
     stripe: {
