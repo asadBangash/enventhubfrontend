@@ -443,6 +443,10 @@ export type PaymentGatewaySettings = {
   stripeConnectEnabled: boolean;
   stripeKeysMissing?: boolean;
   stripeKeysInDb?: boolean;
+  jazzcashToggle?: boolean;
+  easypaisaToggle?: boolean;
+  jazzcashNeedsCredentials?: boolean;
+  easypaisaNeedsCredentials?: boolean;
   settings: {
     demoEnabled: boolean;
     stripe: {

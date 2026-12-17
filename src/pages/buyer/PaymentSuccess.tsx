@@ -37,7 +37,19 @@ export default function PaymentSuccess() {
           setDone(fresh.payment?.status === 'PAID');
         }
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Could not confirm payment.');
+        const message = err instanceof Error ? err.message : 'Could not confirm payment.';
+        try {
+          const fallback = await bookingApi.get(bookingId);
+          setBooking(fallback);
+          if (fallback.payment?.status === 'PAID') {
+            setDone(true);
+            setError('');
+            return;
+          }
+        } catch {
+          /* ignore */
+        }
+        setError(message);
       }
     })();
   }, [bookingId, sessionId, gatewayStatus, gatewayMessage]);

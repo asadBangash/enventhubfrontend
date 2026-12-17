@@ -84,6 +84,18 @@ export default function AdminPaymentSettings() {
           show Stripe with test card 4242…
         </p>
       )}
+      {live.jazzcashNeedsCredentials && (
+        <p className="text-sm text-amber-800 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">
+          JazzCash is <strong>enabled</strong> but not active at checkout until you replace defaults (<code className="text-xs">MC00000</code>
+          ) with real sandbox credentials from the JazzCash merchant portal, then save again.
+        </p>
+      )}
+      {live.easypaisaNeedsCredentials && (
+        <p className="text-sm text-amber-800 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">
+          EasyPaisa is <strong>enabled</strong> but not active at checkout until you replace placeholder Store ID / Hash key with real merchant
+          values, then save again.
+        </p>
+      )}
 
       <section className="bg-white rounded-2xl border border-slate-100 p-5 space-y-4">
         <Toggle
@@ -174,8 +186,16 @@ export default function AdminPaymentSettings() {
 function StatusRow({ live }: { live: PaymentGatewaySettings }) {
   const chips = [
     { label: 'Demo', on: live.demoEnabled },
-    { label: 'JazzCash', on: live.jazzcashEnabled },
-    { label: 'EasyPaisa', on: live.easypaisaEnabled },
+    {
+      label: 'JazzCash',
+      on: live.jazzcashEnabled,
+      hint: live.jazzcashNeedsCredentials ? 'needs creds' : live.jazzcashToggle && !live.jazzcashEnabled ? 'toggle only' : '',
+    },
+    {
+      label: 'EasyPaisa',
+      on: live.easypaisaEnabled,
+      hint: live.easypaisaNeedsCredentials ? 'needs creds' : live.easypaisaToggle && !live.easypaisaEnabled ? 'toggle only' : '',
+    },
     { label: 'Stripe', on: live.stripeEnabled },
   ];
   return (
@@ -183,9 +203,9 @@ function StatusRow({ live }: { live: PaymentGatewaySettings }) {
       {chips.map((c) => (
         <span
           key={c.label}
-          className={`text-xs font-bold px-3 py-1 rounded-full ${c.on ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}
+          className={`text-xs font-bold px-3 py-1 rounded-full ${c.on ? 'bg-emerald-50 text-emerald-700' : c.hint ? 'bg-amber-50 text-amber-800' : 'bg-slate-100 text-slate-500'}`}
         >
-          {c.label}: {c.on ? 'ON' : 'off'}
+          {c.label}: {c.on ? 'ON' : c.hint || 'off'}
         </span>
       ))}
     </div>
