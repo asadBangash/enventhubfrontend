@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router';
 import { bookingApi, paymentApi, type Booking } from '../../api/client';
 import HostedGatewayForm from '../../components/HostedGatewayForm';
 
-type PayMethod = 'stripe' | 'jazzcash' | 'easypaisa';
+type PayMethod = 'stripe' | 'jazzcash' | 'easypaisa' | 'demo';
 
 type GatewayPayload = { action: string; method: string; fields: Record<string, string> };
 
@@ -15,7 +15,8 @@ export default function Payment() {
   const [stripeEnabled, setStripeEnabled] = useState(false);
   const [jazzcashEnabled, setJazzcashEnabled] = useState(false);
   const [easypaisaEnabled, setEasypaisaEnabled] = useState(false);
-  const [method, setMethod] = useState<PayMethod>('jazzcash');
+  const [demoEnabled, setDemoEnabled] = useState(false);
+  const [method, setMethod] = useState<PayMethod>('demo');
   const [gatewayForm, setGatewayForm] = useState<GatewayPayload | null>(null);
   const [notice, setNotice] = useState(cancelled ? 'Payment was cancelled. You can try again when ready.' : '');
   const [error, setError] = useState('');
@@ -28,7 +29,9 @@ export default function Payment() {
         setStripeEnabled(c.stripeEnabled);
         setJazzcashEnabled(c.jazzcashEnabled);
         setEasypaisaEnabled(c.easypaisaEnabled);
-        if (c.jazzcashEnabled) setMethod('jazzcash');
+        setDemoEnabled(c.demoEnabled);
+        if (c.demoEnabled) setMethod('demo');
+        else if (c.jazzcashEnabled) setMethod('jazzcash');
         else if (c.easypaisaEnabled) setMethod('easypaisa');
         else if (c.stripeEnabled) setMethod('stripe');
       })
@@ -44,6 +47,10 @@ export default function Payment() {
     setBusy(true);
     setGatewayForm(null);
     try {
+      if (method === 'demo') {
+        await payDemo();
+        return;
+      }
       if (method === 'stripe') {
         const { url } = await paymentApi.checkout(bookingId);
         window.location.href = url;
@@ -84,7 +91,7 @@ export default function Payment() {
   const amount = booking ? Number(booking.amount) : 0;
   const paid = booking?.payment?.status === 'PAID';
   const canPay = booking && ['CONFIRMED', 'IN_PROGRESS'].includes(booking.status) && !paid;
-  const anyGateway = stripeEnabled || jazzcashEnabled || easypaisaEnabled;
+  const anyGateway = stripeEnabled || jazzcashEnabled || easypaisaEnabled || demoEnabled;
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
@@ -123,6 +130,12 @@ export default function Payment() {
           {canPay && anyGateway && (
             <div className="space-y-3">
               <div className="grid gap-2">
+                {demoEnabled && (
+                  <label className="flex items-center gap-3 border border-amber-200 rounded-xl p-3 cursor-pointer has-[:checked]:border-amber-500 bg-amber-50/40">
+                    <input type="radio" name="pay" checked={method === 'demo'} onChange={() => setMethod('demo')} />
+                    <span className="text-sm font-semibold">Demo payment (test — no real charge)</span>
+                  </label>
+                )}
                 {jazzcashEnabled && (
                   <label className="flex items-center gap-3 border border-slate-200 rounded-xl p-3 cursor-pointer has-[:checked]:border-[#c89445]">
                     <input type="radio" name="pay" checked={method === 'jazzcash'} onChange={() => setMethod('jazzcash')} />
@@ -154,17 +167,9 @@ export default function Payment() {
           )}
 
           {canPay && !anyGateway && (
-            <>
-              <p className="text-xs text-slate-500">No live gateway is configured. Demo payment is for local testing only.</p>
-              <button
-                type="button"
-                onClick={() => void payDemo()}
-                disabled={busy}
-                className="w-full bg-[#c89445] text-white font-bold py-3.5 rounded-xl text-sm disabled:opacity-60"
-              >
-                {busy ? 'Processing…' : 'Record demo payment'}
-              </button>
-            </>
+            <p className="text-xs text-slate-500">
+              No payment methods are enabled. Ask a superadmin to configure gateways under Admin → Settings → Payment gateways.
+            </p>
           )}
         </div>
 

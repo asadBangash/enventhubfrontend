@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { adminApi, type AdminPayment } from '../../api/client';
 
 export default function AdminPayments() {
@@ -21,7 +22,12 @@ export default function AdminPayments() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-extrabold text-[#0f1f3d]">Payments</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-extrabold text-[#0f1f3d]">Payments</h1>
+        <Link to="/admin/payment-settings" className="text-sm font-bold text-[#c89445] hover:underline">
+          Configure gateways →
+        </Link>
+      </div>
       {error && (
         <p role="alert" className="text-sm text-red-600">
           {error}

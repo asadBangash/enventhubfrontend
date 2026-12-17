@@ -71,6 +71,7 @@ import AdminReviews from './pages/admin/Reviews.jsx.tsx';
 import AdminDisputes from './pages/admin/Disputes.jsx.tsx';
 import AdminReports from './pages/admin/Reports.jsx.tsx';
 import AdminSettings from './pages/admin/Settings.jsx.tsx';
+import AdminPaymentSettings from './pages/admin/AdminPaymentSettings';
 
 export const router = createBrowserRouter([
   {
@@ -162,6 +163,7 @@ export const router = createBrowserRouter([
       { path: 'disputes', Component: AdminDisputes },
       { path: 'reports', Component: AdminReports },
       { path: 'settings', Component: AdminSettings },
+      { path: 'payment-settings', Component: AdminPaymentSettings },
     ],
   },
 ]);

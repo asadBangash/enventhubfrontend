@@ -201,6 +201,7 @@ export const paymentApi = {
       jazzcashEnabled: boolean;
       easypaisaEnabled: boolean;
       stripeConnectEnabled: boolean;
+      demoEnabled: boolean;
       pkrCheckout: boolean;
     }>("/payments/config"),
   checkout: (bookingId: number) => api.post<{ url: string; sessionId: string }>("/payments/checkout", { bookingId }),
@@ -384,6 +385,9 @@ export const adminApi = {
     api.get<{ defaultRate: number; categoryRates: Record<string, number> }>("/admin/commission-settings"),
   updateCommissionSettings: (body: { defaultRate?: number; categoryRates?: Record<string, number> }) =>
     api.patch<{ defaultRate: number; categoryRates: Record<string, number> }>("/admin/commission-settings", body),
+  paymentSettings: () => api.get<PaymentGatewaySettings>("/admin/payment-settings"),
+  updatePaymentSettings: (body: PaymentGatewaySettings["settings"]) =>
+    api.patch<PaymentGatewaySettings>("/admin/payment-settings", body),
   users: (params: Record<string, string | number | undefined> = {}) => {
     const query = new URLSearchParams();
     Object.entries(params).forEach(([key, value]) => {
@@ -417,6 +421,46 @@ export const adminApi = {
   },
   resolveDispute: (id: number, body: { status: "RESOLVED" | "REJECTED"; resolution: string }) =>
     api.patch(`/admin/disputes/${id}`, body),
+};
+
+export type PaymentGatewaySettings = {
+  demoEnabled: boolean;
+  stripeEnabled: boolean;
+  jazzcashEnabled: boolean;
+  easypaisaEnabled: boolean;
+  stripeConnectEnabled: boolean;
+  settings: {
+    demoEnabled: boolean;
+    stripe: {
+      enabled: boolean;
+      publishableKey: string;
+      secretKey: string;
+      webhookSecret: string;
+      currency: string;
+      connectEnabled: boolean;
+      configured?: boolean;
+    };
+    jazzcash: {
+      enabled: boolean;
+      sandbox: boolean;
+      merchantId: string;
+      password: string;
+      integritySalt: string;
+      bankId: string;
+      productId: string;
+      defaultMobile: string;
+      configured?: boolean;
+    };
+    easypaisa: {
+      enabled: boolean;
+      sandbox: boolean;
+      storeId: string;
+      hashKey: string;
+      paymentMethod: string;
+      defaultMobile: string;
+      configured?: boolean;
+    };
+  };
 };
 
 export type AdminBooking = {
