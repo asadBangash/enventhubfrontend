@@ -34,13 +34,14 @@ export default function AdminCommissions() {
       const res = await adminApi.updateCommissionSettings({ defaultRate: defaultRatePct / 100 });
       setDefaultRatePct(Math.round(res.defaultRate * 100));
       setSettingsSaved('Commission rate saved.');
+      await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save commission rate.');
     }
   };
 
   const totalBookingValue = items.reduce((sum, row) => sum + row.bookingAmount, 0);
-  const ratePct = items[0] ? Math.round(items[0].rate * 100) : 10;
+  const ratePct = defaultRatePct;
 
   return (
     <div className="space-y-6">
@@ -102,7 +103,7 @@ export default function AdminCommissions() {
               {items.length === 0 && (
                 <tr>
                   <td colSpan={7} className="px-5 py-10 text-sm text-slate-500 text-center">
-                    Commission rows appear after escrow is released (customer confirms event completion).
+                    No commission rows yet. They appear when a booking is paid (held in escrow until the organizer confirms completion).
                   </td>
                 </tr>
               )}
