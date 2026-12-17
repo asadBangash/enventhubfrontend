@@ -1,0 +1,1 @@
+Update site: git pull origin hostinger
