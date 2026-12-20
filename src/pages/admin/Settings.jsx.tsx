@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import type { ReactNode } from 'react';
 import SettingsPage from '../../components/SettingsPage';
+import AdminGoogleSignInPanel from '../../components/admin/AdminGoogleSignInPanel';
 
 const ADMIN_GROUPS = [
   { title: 'General Settings', fields: ['Platform Name', 'Logo', 'Email', 'Phone', 'Location'] },
@@ -30,12 +31,10 @@ export default function AdminSettings() {
           href="/admin/commissions"
           cta="Open commissions"
         />
-        <SettingsLinkCard
-          title="Google sign-in"
-          desc="Paste your OAuth Web client ID under Gateways (Google section) or set GOOGLE_CLIENT_ID on the server."
-          href="/admin/payment-settings"
-          cta="Configure Google"
-        />
+      </motionSection>
+
+      <motionSection title="Sign-in" desc="Let organizers and providers log in with Google.">
+        <AdminGoogleSignInPanel />
       </motionSection>
 
       <SettingsPage title="Platform preferences" groups={ADMIN_GROUPS} accent="blue" />

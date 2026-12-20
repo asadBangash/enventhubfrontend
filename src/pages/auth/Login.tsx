@@ -216,7 +216,7 @@ function LeftPanel() {
 
       <div className="px-6 pb-8 pt-6 sm:px-10 lg:px-[6.5%] lg:pb-0 lg:pt-[var(--lp-left-top)]">
         <Link to="/" className="inline-flex" aria-label="EventHub home">
-          <EventHubLogo iconClass="size-10" wordmarkClass="text-white" wordmarkSizeClass="text-[22px]" />
+          <EventHubLogo iconClass="h-14 w-14 sm:h-16 sm:w-16" />
         </Link>
 
         <div className="mt-8 max-w-[640px] lg:mt-[clamp(32px,6vh,64px)]">
