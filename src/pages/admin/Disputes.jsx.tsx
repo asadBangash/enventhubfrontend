@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import AdminBulkBar from '../../components/admin/AdminBulkBar';
+import { useAdminSelection } from '../../hooks/useAdminSelection';
 import { adminApi, type AdminDispute } from '../../api/client';
 
 export default function AdminDisputes() {
   const [items, setItems] = useState<AdminDispute[]>([]);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [bulkBusy, setBulkBusy] = useState(false);
   const [resolution, setResolution] = useState<Record<number, string>>({});
 
   const load = useCallback(async () => {
@@ -20,6 +23,9 @@ export default function AdminDisputes() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const visibleIds = useMemo(() => items.map((d) => d.id), [items]);
+  const { selected, selectedIds, toggle, clear, count } = useAdminSelection(visibleIds);
 
   const resolve = async (id: number, status: 'RESOLVED' | 'REJECTED') => {
     const text = (resolution[id] || '').trim();
@@ -39,9 +45,38 @@ export default function AdminDisputes() {
     }
   };
 
+  const removeOne = async (id: number) => {
+    if (!window.confirm('Remove this dispute record from admin?')) return;
+    setBusyId(id);
+    try {
+      await adminApi.deleteDispute(id);
+      clear();
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Delete failed.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const bulkDelete = async () => {
+    if (!selectedIds.length || !window.confirm(`Remove ${selectedIds.length} dispute(s)?`)) return;
+    setBulkBusy(true);
+    try {
+      await adminApi.bulkDeleteDisputes(selectedIds);
+      clear();
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Bulk delete failed.');
+    } finally {
+      setBulkBusy(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-extrabold text-[#0f1f3d]">Disputes</h1>
+      <AdminBulkBar count={count} onBulkDelete={() => void bulkDelete()} busy={bulkBusy} />
       {error && (
         <p role="alert" className="text-sm text-red-600">
           {error}
@@ -53,7 +88,14 @@ export default function AdminDisputes() {
         )}
         {items.map((d) => (
           <div key={d.id} className="bg-white rounded-2xl border border-slate-100 p-6">
-            <div className="flex flex-wrap items-center gap-2 mb-2">
+            <div className="flex flex-wrap items-center gap-3 mb-2">
+              <input
+                type="checkbox"
+                checked={selected.has(d.id)}
+                onChange={() => toggle(d.id)}
+                aria-label={`Select dispute ${d.id}`}
+                className="shrink-0"
+              />
               <span className="text-xs font-bold text-slate-400">#{d.id}</span>
               <span className="text-xs font-bold text-slate-500">Booking #{d.bookingId}</span>
               <span
@@ -63,6 +105,14 @@ export default function AdminDisputes() {
               >
                 {d.status}
               </span>
+              <button
+                type="button"
+                disabled={busyId === d.id}
+                onClick={() => void removeOne(d.id)}
+                className="ml-auto text-xs font-semibold text-red-500 hover:underline disabled:opacity-50"
+              >
+                Delete
+              </button>
             </div>
             <p className="text-sm text-slate-600 mb-1">
               {d.buyer} vs {d.seller} · Raised by {d.raisedBy}

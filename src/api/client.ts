@@ -475,6 +475,21 @@ export const adminApi = {
     });
     return api.get<Page<AdminEvent>>("/admin/events" + (query.size ? "?" + query : ""));
   },
+  getEvent: (id: number) => api.get<AdminEventDetail>(`/admin/events/${id}`),
+  updateEvent: (
+    id: number,
+    body: Partial<{
+      name: string;
+      status: string;
+      category: string | null;
+      location: string | null;
+      guests: number | null;
+      budget: number | null;
+      description: string | null;
+    }>,
+  ) => api.patch(`/admin/events/${id}`, body),
+  deleteEvent: (id: number) => api.delete<{ id: number }>(`/admin/events/${id}`),
+  bulkDeleteEvents: (ids: number[]) => api.post<{ deleted: number }>("/admin/events/bulk-delete", { ids }),
   reviews: (params: Record<string, string | number | undefined> = {}) => {
     const query = new URLSearchParams();
     Object.entries(params).forEach(([key, value]) => {
@@ -483,6 +498,10 @@ export const adminApi = {
     return api.get<Page<AdminReview>>("/admin/reviews" + (query.size ? "?" + query : ""));
   },
   moderateReview: (id: number, status: "PUBLISHED" | "REMOVED") => api.patch(`/admin/reviews/${id}/status`, { status }),
+  getReview: (id: number) => api.get<AdminReviewDetail>(`/admin/reviews/${id}`),
+  updateReview: (id: number, body: Partial<{ status: "PUBLISHED" | "REMOVED"; comment: string }>) => api.patch(`/admin/reviews/${id}`, body),
+  deleteReview: (id: number) => api.delete<{ id: number }>(`/admin/reviews/${id}`),
+  bulkDeleteReviews: (ids: number[]) => api.post<{ deleted: number }>("/admin/reviews/bulk-delete", { ids }),
   disputes: (params: Record<string, string | number | undefined> = {}) => {
     const query = new URLSearchParams();
     Object.entries(params).forEach(([key, value]) => {
@@ -492,6 +511,9 @@ export const adminApi = {
   },
   resolveDispute: (id: number, body: { status: "RESOLVED" | "REJECTED"; resolution: string }) =>
     api.patch(`/admin/disputes/${id}`, body),
+  getDispute: (id: number) => api.get<AdminDispute>(`/admin/disputes/${id}`),
+  deleteDispute: (id: number) => api.delete<{ id: number }>(`/admin/disputes/${id}`),
+  bulkDeleteDisputes: (ids: number[]) => api.post<{ deleted: number }>("/admin/disputes/bulk-delete", { ids }),
 };
 
 export type PaymentGatewaySettings = {
@@ -655,6 +677,8 @@ export type AdminEvent = {
   servicesCount: number;
 };
 
+export type AdminEventDetail = AdminEvent & { description: string | null };
+
 export type AdminReview = {
   id: number;
   bookingId: number;
@@ -666,6 +690,8 @@ export type AdminReview = {
   status: string;
   createdAt: string;
 };
+
+export type AdminReviewDetail = AdminReview;
 
 export type AdminDispute = {
   id: number;

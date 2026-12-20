@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Modal from '../../components/Modal';
+import AdminBulkBar from '../../components/admin/AdminBulkBar';
+import { useAdminSelection } from '../../hooks/useAdminSelection';
 import { adminApi, type AdminSeller } from '../../api/client';
 
 const verificationLabel: Record<string, string> = {
@@ -16,6 +18,7 @@ export default function AdminSellers() {
   const [busyId, setBusyId] = useState<number | null>(null);
   const [rejecting, setRejecting] = useState<AdminSeller | null>(null);
   const [rejectNote, setRejectNote] = useState('');
+  const [bulkBusy, setBulkBusy] = useState(false);
 
   const load = useCallback(async () => {
     setError('');
@@ -31,6 +34,39 @@ export default function AdminSellers() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const visibleIds = useMemo(() => sellers.map((s) => s.id), [sellers]);
+  const { selected, selectedIds, allSelected, toggle, toggleAll, clear, count } = useAdminSelection(visibleIds);
+
+  const removeOne = async (id: number, label: string) => {
+    if (!window.confirm(`Soft-delete seller account “${label}”? Their listings will be hidden.`)) return;
+    setBusyId(id);
+    setError('');
+    try {
+      await adminApi.deleteUser(id);
+      clear();
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Delete failed.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const bulkDelete = async () => {
+    if (!selectedIds.length || !window.confirm(`Soft-delete ${selectedIds.length} seller account(s)?`)) return;
+    setBulkBusy(true);
+    setError('');
+    try {
+      await adminApi.bulkDeleteUsers(selectedIds);
+      clear();
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Bulk delete failed.');
+    } finally {
+      setBulkBusy(false);
+    }
+  };
 
   const decide = async (seller: AdminSeller, decision: 'approved' | 'rejected', reviewNote?: string) => {
     setBusyId(seller.id);
@@ -62,6 +98,7 @@ export default function AdminSellers() {
         </select>
       </div>
 
+      <AdminBulkBar count={count} onBulkDelete={() => void bulkDelete()} busy={bulkBusy} />
       {error && (
         <p role="alert" className="text-sm text-red-600">
           {error}
@@ -73,6 +110,9 @@ export default function AdminSellers() {
           <table className="w-full">
             <thead className="bg-slate-50">
               <tr>
+                <th className="px-3 py-3 w-10">
+                  <input type="checkbox" checked={allSelected} onChange={toggleAll} aria-label="Select all" />
+                </th>
                 {['ID', 'Business', 'Owner', 'Email', 'City', 'Joined', 'Bookings', 'Status', 'Actions'].map((h) => (
                   <th key={h} className="text-left text-xs font-bold text-slate-500 px-5 py-3 uppercase tracking-wide whitespace-nowrap">
                     {h}
@@ -83,7 +123,7 @@ export default function AdminSellers() {
             <tbody>
               {sellers.length === 0 && (
                 <tr>
-                  <td colSpan={9} className="px-5 py-8 text-sm text-slate-500 text-center">
+                  <td colSpan={10} className="px-5 py-8 text-sm text-slate-500 text-center">
                     No sellers in this view.
                   </td>
                 </tr>
@@ -94,6 +134,9 @@ export default function AdminSellers() {
                 const canApprove = !s.isVerified;
                 return (
                   <tr key={s.id} className="border-t border-slate-100 hover:bg-slate-50 transition-colors">
+                    <td className="px-3 py-4">
+                      <input type="checkbox" checked={selected.has(s.id)} onChange={() => toggle(s.id)} aria-label={`Select seller ${s.id}`} />
+                    </td>
                     <td className="px-5 py-4 text-xs font-bold text-slate-400">#{s.id}</td>
                     <td className="px-5 py-4 font-semibold text-sm text-[#0f1f3d]">{s.businessName || '—'}</td>
                     <td className="px-5 py-4 text-sm text-slate-600">{s.owner}</td>
@@ -111,32 +154,36 @@ export default function AdminSellers() {
                       </span>
                     </td>
                     <td className="px-5 py-4">
-                      {canApprove || pending ? (
-                        <div className="flex gap-2">
-                          {canApprove && (
-                            <button
-                              type="button"
-                              disabled={busyId === s.id}
-                              onClick={() => void decide(s, 'approved')}
-                              className="text-xs text-emerald-600 hover:underline font-semibold disabled:opacity-50"
-                            >
-                              Approve
-                            </button>
-                          )}
-                          {pending && (
-                            <button
-                              type="button"
-                              disabled={busyId === s.id}
-                              onClick={() => setRejecting(s)}
-                              className="text-xs text-red-500 hover:underline font-semibold disabled:opacity-50"
-                            >
-                              Reject
-                            </button>
-                          )}
-                        </div>
-                      ) : (
-                        <span className="text-xs text-slate-400">—</span>
-                      )}
+                      <div className="flex flex-wrap gap-2">
+                        {canApprove && (
+                          <button
+                            type="button"
+                            disabled={busyId === s.id}
+                            onClick={() => void decide(s, 'approved')}
+                            className="text-xs text-emerald-600 hover:underline font-semibold disabled:opacity-50"
+                          >
+                            Approve
+                          </button>
+                        )}
+                        {pending && (
+                          <button
+                            type="button"
+                            disabled={busyId === s.id}
+                            onClick={() => setRejecting(s)}
+                            className="text-xs text-amber-600 hover:underline font-semibold disabled:opacity-50"
+                          >
+                            Reject
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          disabled={busyId === s.id}
+                          onClick={() => void removeOne(s.id, s.businessName || s.owner)}
+                          className="text-xs text-red-500 hover:underline font-semibold disabled:opacity-50"
+                        >
+                          Delete
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 );
