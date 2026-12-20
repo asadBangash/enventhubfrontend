@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import StarRating from '../../components/StarRating';
 import Icon from '../../components/Icon';
+import { apiAssetUrl, listingApi, publicSellerApi, type FeaturedProvider, type Listing } from '../../api/client';
 
 const CATEGORIES = [
   { name: 'Weddings', img: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=700&h=500&fit=crop', count: '240+ providers', slug: 'wedding' },
@@ -10,19 +11,6 @@ const CATEGORIES = [
   { name: 'Conferences', img: 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=700&h=500&fit=crop', count: '150+ providers', slug: 'conference' },
   { name: 'Catering', img: 'https://images.unsplash.com/photo-1555244162-803834f70033?w=700&h=500&fit=crop', count: '210+ providers', slug: 'catering' },
   { name: 'Venues', img: 'https://images.unsplash.com/photo-1507504031003-b417219a0fde?w=700&h=500&fit=crop', count: '95+ providers', slug: 'venues' },
-];
-
-const SERVICES = [
-  { id: 1, name: 'Premium Wedding Photography', provider: 'Lens & Light Studio', rating: 4.9, reviews: 128, price: 'Rs. 45,000', category: 'Photography', location: 'Lahore', img: 'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=400&h=260&fit=crop&auto=format' },
-  { id: 2, name: 'Corporate Event Catering', provider: 'Grand Feast Co.', rating: 4.8, reviews: 95, price: 'Rs. 120,000', category: 'Catering', location: 'Karachi', img: 'https://images.unsplash.com/photo-1555244162-803834f70033?w=400&h=260&fit=crop&auto=format' },
-  { id: 3, name: 'Professional Sound System', provider: 'Echo Sound Solutions', rating: 4.7, reviews: 67, price: 'Rs. 35,000', category: 'Sound & AV', location: 'Islamabad', img: 'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=400&h=260&fit=crop&auto=format' },
-  { id: 4, name: 'Floral Decoration & Design', provider: 'Bloom & Décor', rating: 4.9, reviews: 211, price: 'Rs. 28,000', category: 'Decoration', location: 'Lahore', img: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=400&h=260&fit=crop&auto=format' },
-];
-
-const PROVIDERS = [
-  { id: 1, name: 'Lens & Light Studio', specialty: 'Photography & Videography', rating: 4.9, reviews: 128, events: 340, location: 'Lahore', img: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&auto=format' },
-  { id: 2, name: 'Grand Feast Co.', specialty: 'Catering & Food Services', rating: 4.8, reviews: 95, events: 280, location: 'Karachi', img: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=80&h=80&fit=crop&auto=format' },
-  { id: 3, name: 'Bloom & Décor', specialty: 'Decoration & Florals', rating: 4.9, reviews: 211, events: 520, location: 'Lahore', img: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&auto=format' },
 ];
 
 const HOW = [
@@ -77,11 +65,33 @@ function HeroInfoCard() {
   );
 }
 
+function listingImage(listing: Listing) {
+  const first = listing.images?.[0]?.url;
+  return first ? apiAssetUrl(first) : '';
+}
+
+function providerImage(p: FeaturedProvider) {
+  return p.logoUrl ? apiAssetUrl(p.logoUrl) : '';
+}
+
 export default function Home() {
   const nav = useNavigate();
   const [eventType, setEventType] = useState('');
   const [location, setLocation] = useState('');
   const [date, setDate] = useState('');
+  const [featuredServices, setFeaturedServices] = useState<Listing[]>([]);
+  const [featuredProviders, setFeaturedProviders] = useState<FeaturedProvider[]>([]);
+
+  useEffect(() => {
+    void listingApi
+      .list({ featured: 'true', pageSize: 8 })
+      .then((page) => setFeaturedServices(page.items))
+      .catch(() => setFeaturedServices([]));
+    void publicSellerApi
+      .featured(6)
+      .then(setFeaturedProviders)
+      .catch(() => setFeaturedProviders([]));
+  }, []);
 
   return (
     <div className="overflow-x-hidden">
@@ -212,41 +222,61 @@ export default function Home() {
               View all →
             </Link>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {SERVICES.map((svc) => (
-              <button
-                key={svc.id}
-                type="button"
-                onClick={() => nav('/buyer/find-services')}
-                className="text-left bg-white rounded-2xl border border-[#ebe6de] hover:shadow-xl hover:shadow-[#c89445]/12 hover:-translate-y-1 transition-all duration-200 overflow-hidden group cursor-pointer"
-              >
-                <div className="relative overflow-hidden h-44">
-                  <img src={svc.img} alt={svc.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                  <span className="absolute top-3 left-3 bg-white/95 backdrop-blur text-[#0f1f3d] text-xs font-bold px-2.5 py-1 rounded-full border border-[#ebe6de]">
-                    {svc.category}
-                  </span>
-                </div>
-                <div className="p-5">
-                  <h3 className="font-bold text-[#0f1f3d] text-sm leading-snug mb-1">{svc.name}</h3>
-                  <p className="text-[#71829F] text-xs mb-2">{svc.provider}</p>
-                  <div className="flex items-center gap-1.5 mb-3">
-                    <StarRating rating={svc.rating} />
-                    <span className="text-[#0f1f3d] text-xs font-semibold">{svc.rating}</span>
-                    <span className="text-[#71829F] text-xs">({svc.reviews})</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <span className="text-xs text-[#71829F]">From</span>
-                      <div className="text-[#0f1f3d] font-bold text-sm">{svc.price}</div>
+          {featuredServices.length === 0 ? (
+            <p className="text-sm text-slate-500 text-center py-8">No featured services yet. Approved listings marked featured in admin will appear here.</p>
+          ) : (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {featuredServices.map((svc) => {
+                const provider = svc.seller.sellerProfile?.businessName || svc.seller.name;
+                const rating = svc.rating?.average ?? 0;
+                const reviews = svc.rating?.count ?? 0;
+                const img = listingImage(svc);
+                return (
+                  <button
+                    key={svc.id}
+                    type="button"
+                    onClick={() => nav(`/buyer/provider/${svc.sellerId}?listing=${svc.id}`)}
+                    className="text-left bg-white rounded-2xl border border-[#ebe6de] hover:shadow-xl hover:shadow-[#c89445]/12 hover:-translate-y-1 transition-all duration-200 overflow-hidden group cursor-pointer"
+                  >
+                    <div className="relative overflow-hidden h-44 bg-slate-100">
+                      {img ? (
+                        <img src={img} alt={svc.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                      ) : (
+                        <div className="flex h-full items-center justify-center text-xs text-slate-400">No image</div>
+                      )}
+                      <span className="absolute top-3 left-3 bg-white/95 backdrop-blur text-[#0f1f3d] text-xs font-bold px-2.5 py-1 rounded-full border border-[#ebe6de]">
+                        {svc.category.name}
+                      </span>
                     </div>
-                    <div className="flex items-center gap-1 text-[#71829F] text-xs">
-                      <Icon name="location" className="size-3.5" /> {svc.location}
+                    <div className="p-5">
+                      <h3 className="font-bold text-[#0f1f3d] text-sm leading-snug mb-1">{svc.title}</h3>
+                      <p className="text-[#71829F] text-xs mb-2">{provider}</p>
+                      {rating > 0 && (
+                        <div className="flex items-center gap-1.5 mb-3">
+                          <StarRating rating={rating} />
+                          <span className="text-[#0f1f3d] text-xs font-semibold">{rating}</span>
+                          <span className="text-[#71829F] text-xs">({reviews})</span>
+                        </div>
+                      )}
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <span className="text-xs text-[#71829F]">From</span>
+                          <div className="text-[#0f1f3d] font-bold text-sm">
+                            {svc.currency} {Number(svc.price).toLocaleString()}
+                          </div>
+                        </div>
+                        {svc.location && (
+                          <div className="flex items-center gap-1 text-[#71829F] text-xs">
+                            <Icon name="location" className="size-3.5" /> {svc.location}
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                </div>
-              </button>
-            ))}
-          </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 
@@ -256,45 +286,60 @@ export default function Home() {
             <SectionEyebrow>Top Providers</SectionEyebrow>
             <SectionTitle>Featured Providers</SectionTitle>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {PROVIDERS.map((p) => (
-              <div
-                key={p.id}
-                className="bg-white rounded-[1.25rem] border border-[#ebe6de] hover:shadow-xl hover:shadow-[#c89445]/10 transition-all duration-200 p-7 flex flex-col items-center text-center"
-              >
-                <div className="relative mb-4">
-                  <img src={p.img} alt={p.name} className="w-20 h-20 rounded-2xl object-cover ring-2 ring-[#f7f5f0]" />
-                  <div className="absolute -bottom-2 -right-2 w-7 h-7 eh-gradient-primary rounded-full flex items-center justify-center shadow-lg">
-                    <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                    </svg>
-                  </div>
-                </div>
-                <h3 className="font-bold text-[#0f1f3d] text-base mb-0.5">{p.name}</h3>
-                <p className="text-[#71829F] text-xs mb-3">{p.specialty}</p>
-                <div className="flex items-center gap-1.5 mb-1">
-                  <StarRating rating={p.rating} />
-                  <span className="text-xs font-semibold text-[#0f1f3d]">{p.rating}</span>
-                  <span className="text-[#71829F] text-xs">({p.reviews})</span>
-                </div>
-                <p className="text-[#71829F] text-xs mb-5">
-                  {p.events} events · {p.location}
-                </p>
-                <div className="flex flex-col sm:flex-row gap-2 w-full">
-                  <button type="button" onClick={() => nav('/buyer/provider/1')} className="flex-1 text-xs font-semibold eh-btn-secondary py-2.5">
-                    View Profile
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => nav('/buyer/request-quote')}
-                    className="flex-1 text-xs font-semibold eh-btn-primary py-2.5 !shadow-none hover:!shadow-md"
+          {featuredProviders.length === 0 ? (
+            <p className="text-sm text-slate-500 text-center py-8">No verified providers to highlight yet. They will appear here once admins verify businesses.</p>
+          ) : (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {featuredProviders.map((p) => {
+                const img = providerImage(p);
+                return (
+                  <div
+                    key={p.id}
+                    className="bg-white rounded-[1.25rem] border border-[#ebe6de] hover:shadow-xl hover:shadow-[#c89445]/10 transition-all duration-200 p-7 flex flex-col items-center text-center"
                   >
-                    Request Quote
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
+                    <div className="relative mb-4">
+                      {img ? (
+                        <img src={img} alt={p.name} className="w-20 h-20 rounded-2xl object-cover ring-2 ring-[#f7f5f0]" />
+                      ) : (
+                        <div className="w-20 h-20 rounded-2xl bg-[#edf5f0] text-[#0a5c3e] font-bold flex items-center justify-center ring-2 ring-[#f7f5f0]">
+                          {p.name.charAt(0)}
+                        </div>
+                      )}
+                      <div className="absolute -bottom-2 -right-2 w-7 h-7 eh-gradient-primary rounded-full flex items-center justify-center shadow-lg">
+                        <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                        </svg>
+                      </div>
+                    </div>
+                    <h3 className="font-bold text-[#0f1f3d] text-base mb-0.5">{p.name}</h3>
+                    <p className="text-[#71829F] text-xs mb-3">{p.specialty}</p>
+                    {p.rating !== null && p.rating > 0 && (
+                      <div className="flex items-center gap-1.5 mb-1">
+                        <StarRating rating={p.rating} />
+                        <span className="text-xs font-semibold text-[#0f1f3d]">{p.rating}</span>
+                        <span className="text-[#71829F] text-xs">({p.reviewCount})</span>
+                      </div>
+                    )}
+                    <p className="text-[#71829F] text-xs mb-5">
+                      {p.completedEvents} events{p.location ? ` · ${p.location}` : ''}
+                    </p>
+                    <div className="flex flex-col sm:flex-row gap-2 w-full">
+                      <button type="button" onClick={() => nav(`/buyer/provider/${p.id}`)} className="flex-1 text-xs font-semibold eh-btn-secondary py-2.5">
+                        View Profile
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => nav(`/buyer/request-quote?sellerId=${p.id}`)}
+                        className="flex-1 text-xs font-semibold eh-btn-primary py-2.5 !shadow-none hover:!shadow-md"
+                      >
+                        Request Quote
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 

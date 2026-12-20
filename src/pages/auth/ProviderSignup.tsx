@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../../auth/AuthProvider';
-import { categoryApi } from '../../api/client';
+import { categoryApi, sellerApi } from '../../api/client';
+import ImageFilePicker from '../../components/ImageFilePicker';
 import EventHubLogo from '../../components/EventHubLogo';
 
 const EXPERIENCE_TO_YEARS: Record<string, number> = {
@@ -40,6 +41,7 @@ export default function ProviderSignup() {
   const set = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setForm((current) => ({ ...current, [key]: event.target.value }));
   const [step, setStep] = useState(0);
   const [done, setDone] = useState(false);
+  const [verificationFiles, setVerificationFiles] = useState<File[]>([]);
 
   const submit = async () => {
     setError('');
@@ -64,6 +66,23 @@ export default function ProviderSignup() {
         experienceYears: EXPERIENCE_TO_YEARS[form.experience],
         primaryCategoryId: form.categoryId ? Number(form.categoryId) : undefined,
       });
+
+      if (verificationFiles.length > 0) {
+        let primaryUrl: string | undefined;
+        for (let i = 0; i < verificationFiles.length; i += 1) {
+          const uploaded = await sellerApi.uploadVerificationDocument(verificationFiles[i]);
+          if (i === 0) primaryUrl = uploaded.url;
+        }
+        await sellerApi.submitVerification({
+          documentType: 'BUSINESS_REGISTRATION',
+          documentUrl: primaryUrl,
+          note:
+            verificationFiles.length > 1
+              ? `Signup upload: ${verificationFiles.length} file(s) submitted; primary document attached.`
+              : undefined,
+        });
+      }
+
       setDone(true);
     } catch (err) { setError(err instanceof Error ? err.message : 'Registration failed.'); }
     finally { setBusy(false); }
@@ -143,13 +162,14 @@ export default function ProviderSignup() {
         {step === 3 && (
           <div className="space-y-4">
             <p className="text-slate-500 text-sm">Upload documents to get your business verified. Verified providers get more visibility and trust badges.</p>
-            <div className="border-2 border-dashed border-slate-200 rounded-xl p-8 text-center hover:border-[#c89445]/45 transition-colors cursor-pointer">
-              <div className="text-3xl mb-2">📄</div>
-              <p className="text-slate-600 text-sm font-medium">Drop verification documents here</p>
-              <p className="text-slate-400 text-xs mt-1">CNIC, Business Registration, etc.</p>
-              <button className="mt-4 text-xs text-[#a56f27] font-semibold border border-[#c89445]/25 px-4 py-1.5 rounded-lg hover:bg-[#f7f5f0]">Choose Files</button>
-            </div>
-            <p className="text-xs text-slate-400">Verification is optional. You can submit documents later from your profile.</p>
+            <ImageFilePicker
+              multiple
+              files={verificationFiles}
+              onFilesChange={setVerificationFiles}
+              hint="Photos of CNIC, business registration, etc. (JPG, PNG, WebP)"
+              buttonLabel="Choose files"
+            />
+            <p className="text-xs text-slate-400">Optional — you can skip and submit documents later from the admin verification flow after login.</p>
           </div>
         )}
 

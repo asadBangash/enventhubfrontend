@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import ImageFilePicker from '../../components/ImageFilePicker';
 import { apiAssetUrl, categoryApi, listingApi, sellerApi, type Listing } from '../../api/client';
 import { useAuth } from '../../auth/AuthProvider';
 
@@ -45,6 +46,9 @@ export default function BusinessProfile() {
   const [isVerified, setIsVerified] = useState(false);
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [coverUrl, setCoverUrl] = useState<string | null>(null);
+  const [verifyFiles, setVerifyFiles] = useState<File[]>([]);
+  const [verifyBusy, setVerifyBusy] = useState(false);
+  const logoInputRef = useRef<HTMLInputElement>(null);
 
   const [form, setForm] = useState<FormState>({
     businessName: '',
@@ -116,6 +120,37 @@ export default function BusinessProfile() {
     };
   }, []);
 
+  const uploadLogo = async (file?: File) => {
+    if (!file) return;
+    setError('');
+    try {
+      const res = await sellerApi.uploadLogo(file);
+      setLogoUrl(res.logoUrl);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not upload logo.');
+    }
+  };
+
+  const submitVerification = async () => {
+    if (!verifyFiles.length) return;
+    setVerifyBusy(true);
+    setError('');
+    try {
+      const uploaded = await sellerApi.uploadVerificationDocument(verifyFiles[0]);
+      await sellerApi.submitVerification({
+        documentType: 'BUSINESS_REGISTRATION',
+        documentUrl: uploaded.url,
+        note: verifyFiles.length > 1 ? `${verifyFiles.length} files selected; primary attached.` : undefined,
+      });
+      setVerifyFiles([]);
+      setIsVerified(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Verification submit failed.');
+    } finally {
+      setVerifyBusy(false);
+    }
+  };
+
   const save = async () => {
     setError('');
     try {
@@ -176,17 +211,29 @@ export default function BusinessProfile() {
         />
         <div className="px-6 pb-5">
           <div className="-mt-8 flex items-end gap-4 flex-wrap">
-            {logoUrl ? (
-              <img
-                src={apiAssetUrl(logoUrl)}
-                alt=""
-                className="w-16 h-16 rounded-2xl border-4 border-white object-cover shadow-md"
-              />
-            ) : (
-              <div className="w-16 h-16 rounded-2xl bg-[#c89445] border-4 border-white flex items-center justify-center text-white text-xl font-extrabold shadow-md">
-                {brandInitial}
-              </div>
-            )}
+            <button type="button" onClick={() => logoInputRef.current?.click()} className="relative group">
+              {logoUrl ? (
+                <img
+                  src={apiAssetUrl(logoUrl)}
+                  alt=""
+                  className="w-16 h-16 rounded-2xl border-4 border-white object-cover shadow-md"
+                />
+              ) : (
+                <div className="w-16 h-16 rounded-2xl bg-[#c89445] border-4 border-white flex items-center justify-center text-white text-xl font-extrabold shadow-md">
+                  {brandInitial}
+                </div>
+              )}
+              <span className="absolute inset-0 rounded-2xl bg-black/40 text-white text-[10px] font-bold opacity-0 group-hover:opacity-100 flex items-center justify-center">
+                Change
+              </span>
+            </button>
+            <input
+              ref={logoInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={(e) => void uploadLogo(e.target.files?.[0])}
+            />
             {isVerified && (
               <span className="mb-1 ml-auto text-xs bg-[#edf5f0] text-[#0a5c3e] font-bold px-3 py-1 rounded-full">✓ Verified</span>
             )}
@@ -315,13 +362,29 @@ export default function BusinessProfile() {
         </button>
       </div>
 
+      {!isVerified && (
+        <div className="bg-white rounded-2xl border border-slate-100 p-6 space-y-4">
+          <h2 className="font-bold text-[#0f1f3d]">Business verification</h2>
+          <p className="text-sm text-slate-500">Submit registration documents for admin review.</p>
+          <ImageFilePicker files={verifyFiles} onFilesChange={setVerifyFiles} multiple buttonLabel="Choose documents" />
+          <button
+            type="button"
+            disabled={verifyBusy || verifyFiles.length === 0}
+            onClick={() => void submitVerification()}
+            className="text-sm font-bold eh-btn-provider text-white px-5 py-2.5 rounded-xl disabled:opacity-50"
+          >
+            Submit for verification
+          </button>
+        </div>
+      )}
+
       <div className="grid lg:grid-cols-2 gap-6">
         <section className="bg-white rounded-2xl border border-slate-100 p-6">
           <div className="flex items-center justify-between mb-5">
             <h2 className="font-extrabold text-[#0f1f3d]">Portfolio</h2>
           </div>
           {portfolio.length === 0 ? (
-            <p className="text-sm text-slate-500">No portfolio items yet. Add photos from Settings when upload is enabled.</p>
+            <p className="text-sm text-slate-500">No portfolio items yet.</p>
           ) : (
             <div className="grid grid-cols-3 gap-3">
               {portfolio.slice(0, 6).map((item) => (

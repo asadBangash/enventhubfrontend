@@ -51,6 +51,8 @@ export type Listing = {
   seller: { id: number; name: string; sellerProfile?: { businessName?: string | null; location?: string | null; isVerified?: boolean } | null };
   packages?: Array<{ id: number; tier: string; name: string; price: number; inclusions: string }>;
   rating?: { average: number | null; count: number };
+  views?: number;
+  isFeatured?: boolean;
 };
 export type EventRecord = {
   id: number;
@@ -263,6 +265,8 @@ export type SellerProfile = {
   verificationStatus?: string;
   logoUrl?: string | null;
   coverUrl?: string | null;
+  phone?: string | null;
+  email?: string;
 };
 
 export const sellerApi = {
@@ -282,7 +286,38 @@ export const sellerApi = {
     }>("/seller/stats"),
   portfolio: () => api.get<Array<{ id: number; imageUrl: string; title: string; description?: string | null }>>("/seller/portfolio"),
   verification: () => api.get<unknown[]>("/verification"),
-  submitVerification: (input: unknown) => api.post("/verification", input),
+  uploadVerificationDocument: (file: File) => {
+    const body = new FormData();
+    body.set("file", file);
+    return api.upload<{ url: string }>("/verification/documents", body);
+  },
+  submitVerification: (input: { documentType?: string; documentUrl?: string; note?: string }) =>
+    api.post("/verification", input),
+  uploadLogo: (file: File) => {
+    const body = new FormData();
+    body.set("file", file);
+    return api.upload<{ logoUrl: string }>("/seller/profile/logo", body);
+  },
+  uploadAvatar: (file: File) => {
+    const body = new FormData();
+    body.set("file", file);
+    return api.upload<{ avatarUrl: string }>("/seller/profile/avatar", body);
+  },
+};
+
+export type FeaturedProvider = {
+  id: number;
+  name: string;
+  specialty: string;
+  location: string | null;
+  logoUrl: string | null;
+  rating: number | null;
+  reviewCount: number;
+  completedEvents: number;
+};
+
+export const publicSellerApi = {
+  featured: (limit = 6) => api.get<FeaturedProvider[]>("/sellers/featured/list?limit=" + limit),
 };
 export const userApi = {
   profile: () => api.get<User>("/users/me"),
