@@ -45,7 +45,7 @@ export default function SellerLayout() {
       >
         <div className="flex items-center gap-2 px-5 py-5 border-b border-white/10">
           <Link to="/seller" className="min-w-0 flex-1">
-            <EventHubLogo iconClass="w-10 h-10" />
+            <EventHubLogo iconClass="h-14 w-14" />
           </Link>
           <button type="button" className="ml-auto lg:hidden text-white/60 hover:text-white" onClick={() => setSidebarOpen(false)}>
             ✕

@@ -13,7 +13,7 @@ export default function EventHubLogo({
   wordmarkClass = 'text-[#0f1f3d]',
   wordmarkSizeClass = 'text-[17px]',
   className = '',
-  iconClass = 'w-9 h-9',
+  iconClass = 'h-14 w-14',
 }: Props) {
   return (
     <div className={`flex items-center gap-2.5 ${className}`}>

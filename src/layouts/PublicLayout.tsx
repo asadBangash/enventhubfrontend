@@ -19,7 +19,7 @@ export default function PublicLayout() {
         <div className="eh-page">
           <div className="flex items-center justify-between h-[76px] gap-4">
             <Link to="/" className="shrink-0" aria-label="EventHub home">
-              <EventHubLogo iconClass="w-10 h-10" />
+              <EventHubLogo iconClass="h-16 w-16 sm:h-[4.25rem] sm:w-[4.25rem]" />
             </Link>
 
             <div className="hidden lg:flex items-center gap-9">
@@ -109,7 +109,7 @@ export default function PublicLayout() {
         <div className="eh-page">
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-12 mb-12">
             <div className="col-span-2 lg:col-span-2">
-              <EventHubLogo iconClass="w-11 h-11" className="mb-4" />
+              <EventHubLogo iconClass="h-16 w-16" className="mb-4" />
               <p className="text-[#9eb5b0] text-[15px] leading-relaxed max-w-sm">
                 Pakistan&apos;s trusted marketplace for event services — plan, compare, and book with confidence.
               </p>

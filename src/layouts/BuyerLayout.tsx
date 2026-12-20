@@ -30,7 +30,7 @@ export default function BuyerLayout() {
       <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#102c2a] flex flex-col transition-transform duration-200 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}>
         <div className="flex items-center gap-2 px-5 py-5 border-b border-white/10">
           <Link to="/buyer" className="min-w-0 flex-1">
-            <EventHubLogo iconClass="w-10 h-10" />
+            <EventHubLogo iconClass="h-14 w-14" />
           </Link>
           <button className="ml-auto lg:hidden text-white/60 hover:text-white" onClick={() => setSidebarOpen(false)}>✕</button>
         </div>
