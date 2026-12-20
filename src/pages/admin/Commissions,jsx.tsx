@@ -1,5 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
-import { adminApi, type AdminCommission } from '../../api/client';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import Modal from '../../components/Modal';
+import AdminBulkBar from '../../components/admin/AdminBulkBar';
+import { useAdminSelection } from '../../hooks/useAdminSelection';
+import { adminApi, type AdminCommission, type AdminCommissionDetail } from '../../api/client';
 
 export default function AdminCommissions() {
   const [items, setItems] = useState<AdminCommission[]>([]);
@@ -7,6 +10,11 @@ export default function AdminCommissions() {
   const [error, setError] = useState('');
   const [defaultRatePct, setDefaultRatePct] = useState(10);
   const [settingsSaved, setSettingsSaved] = useState('');
+  const [busyId, setBusyId] = useState<number | null>(null);
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [viewing, setViewing] = useState<AdminCommissionDetail | null>(null);
+  const [editing, setEditing] = useState<AdminCommissionDetail | null>(null);
+  const [editForm, setEditForm] = useState({ ratePct: '10', commission: '', sellerNet: '' });
 
   const load = useCallback(async () => {
     setError('');
@@ -37,6 +45,73 @@ export default function AdminCommissions() {
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save commission rate.');
+    }
+  };
+
+  const visibleIds = useMemo(() => items.map((c) => c.id), [items]);
+  const { selected, selectedIds, allSelected, toggle, toggleAll, clear, count } = useAdminSelection(visibleIds);
+
+  const openDetail = async (id: number, mode: 'view' | 'edit') => {
+    setError('');
+    try {
+      const row = await adminApi.getCommission(id);
+      if (mode === 'view') setViewing(row);
+      else {
+        setEditing(row);
+        setEditForm({
+          ratePct: String(Math.round(row.rate * 1000) / 10),
+          commission: String(row.commission),
+          sellerNet: String(row.sellerNet),
+        });
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not load row.');
+    }
+  };
+
+  const saveEdit = async () => {
+    if (!editing) return;
+    setBusyId(editing.id);
+    try {
+      await adminApi.updateCommission(editing.id, {
+        rate: Number(editForm.ratePct) / 100,
+        amount: Number(editForm.commission),
+        sellerNet: Number(editForm.sellerNet),
+      });
+      setEditing(null);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const removeOne = async (id: number) => {
+    if (!window.confirm('Soft-delete this commission row?')) return;
+    setBusyId(id);
+    try {
+      await adminApi.deleteCommission(id);
+      clear();
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Delete failed.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const bulkDelete = async () => {
+    if (!selectedIds.length || !window.confirm(`Soft-delete ${selectedIds.length} row(s)?`)) return;
+    setBulkBusy(true);
+    try {
+      await adminApi.bulkDeleteCommissions(selectedIds);
+      clear();
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Bulk delete failed.');
+    } finally {
+      setBulkBusy(false);
     }
   };
 
@@ -87,12 +162,17 @@ export default function AdminCommissions() {
         ))}
       </div>
 
+      <AdminBulkBar count={count} onBulkDelete={() => void bulkDelete()} busy={bulkBusy} />
+
       <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-slate-50">
               <tr>
-                {['Booking', 'Seller', 'Booking amount', 'Rate', 'Commission', 'Seller net', 'Recorded'].map((h) => (
+                <th className="px-4 py-3 w-10">
+                  <input type="checkbox" checked={allSelected} onChange={toggleAll} aria-label="Select all" />
+                </th>
+                {['Booking', 'Seller', 'Booking amount', 'Rate', 'Commission', 'Seller net', 'Recorded', 'Actions'].map((h) => (
                   <th key={h} className="text-left text-xs font-bold text-slate-500 px-5 py-3 uppercase tracking-wide whitespace-nowrap">
                     {h}
                   </th>
@@ -102,13 +182,16 @@ export default function AdminCommissions() {
             <tbody>
               {items.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-5 py-10 text-sm text-slate-500 text-center">
+                  <td colSpan={9} className="px-5 py-10 text-sm text-slate-500 text-center">
                     No commission rows yet. They appear when a booking is paid (held in escrow until the organizer confirms completion).
                   </td>
                 </tr>
               )}
               {items.map((c) => (
                 <tr key={c.id} className="border-t border-slate-100 hover:bg-slate-50">
+                  <td className="px-4 py-4">
+                    <input type="checkbox" checked={selected.has(c.id)} onChange={() => toggle(c.id)} aria-label={`Select commission ${c.id}`} />
+                  </td>
                   <td className="px-5 py-4 text-xs font-bold text-[#c89445]">#{c.bookingId}</td>
                   <td className="px-5 py-4 text-sm text-slate-700">{c.seller}</td>
                   <td className="px-5 py-4 text-sm font-semibold">Rs. {c.bookingAmount.toLocaleString()}</td>
@@ -116,12 +199,65 @@ export default function AdminCommissions() {
                   <td className="px-5 py-4 text-sm text-emerald-600 font-semibold">Rs. {c.commission.toLocaleString()}</td>
                   <td className="px-5 py-4 text-sm">Rs. {c.sellerNet.toLocaleString()}</td>
                   <td className="px-5 py-4 text-sm text-slate-500">{new Date(c.createdAt).toLocaleString()}</td>
+                  <td className="px-5 py-4">
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" onClick={() => void openDetail(c.id, 'view')} className="text-xs font-semibold text-[#c89445] hover:underline">
+                        View
+                      </button>
+                      <button type="button" onClick={() => void openDetail(c.id, 'edit')} className="text-xs font-semibold text-slate-600 hover:underline">
+                        Edit
+                      </button>
+                      <button type="button" disabled={busyId === c.id} onClick={() => void removeOne(c.id)} className="text-xs font-semibold text-red-500 hover:underline disabled:opacity-50">
+                        Delete
+                      </button>
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </div>
+
+      <Modal open={Boolean(viewing)} title="Commission row" tone="primary" onClose={() => setViewing(null)}>
+        {viewing && (
+          <dl className="space-y-2 text-sm">
+            <div>
+              <dt className="text-slate-500">Booking / seller</dt>
+              <dd>
+                #{viewing.bookingId} · {viewing.seller}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-slate-500">Amounts</dt>
+              <dd>
+                Booking Rs. {viewing.bookingAmount.toLocaleString()} · commission Rs. {viewing.commission.toLocaleString()} · seller net Rs.{' '}
+                {viewing.sellerNet.toLocaleString()}
+              </dd>
+            </div>
+          </dl>
+        )}
+      </Modal>
+
+      <Modal open={Boolean(editing)} title="Edit commission" tone="primary" onClose={() => setEditing(null)}>
+        <div className="space-y-3 text-sm">
+          <label className="block">
+            <span className="text-xs font-bold text-slate-500">Rate (%)</span>
+            <input value={editForm.ratePct} onChange={(e) => setEditForm((f) => ({ ...f, ratePct: e.target.value }))} className="mt-1 w-full border rounded-lg px-3 py-2" />
+          </label>
+          <label className="block">
+            <span className="text-xs font-bold text-slate-500">Commission (Rs.)</span>
+            <input value={editForm.commission} onChange={(e) => setEditForm((f) => ({ ...f, commission: e.target.value }))} className="mt-1 w-full border rounded-lg px-3 py-2" />
+          </label>
+          <label className="block">
+            <span className="text-xs font-bold text-slate-500">Seller net (Rs.)</span>
+            <input value={editForm.sellerNet} onChange={(e) => setEditForm((f) => ({ ...f, sellerNet: e.target.value }))} className="mt-1 w-full border rounded-lg px-3 py-2" />
+          </label>
+          <button type="button" disabled={busyId === editing?.id} onClick={() => void saveEdit()} className="w-full bg-[#0f1f3d] text-white font-bold py-2 rounded-lg disabled:opacity-50">
+            Save
+          </button>
+        </div>
+      </Modal>
     </div>
   );
 }

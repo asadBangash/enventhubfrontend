@@ -409,6 +409,30 @@ export const adminApi = {
   },
   setUserStatus: (userId: number, status: "active" | "suspended") =>
     api.patch<{ id: number; status: string }>(`/admin/users/${userId}/status`, { status }),
+  getUser: (id: number) => api.get<AdminUserDetail>(`/admin/users/${id}`),
+  updateUser: (id: number, body: Partial<{ name: string; email: string; phone: string | null; city: string | null; status: "active" | "suspended" }>) =>
+    api.patch(`/admin/users/${id}`, body),
+  deleteUser: (id: number) => api.delete<{ id: number }>(`/admin/users/${id}`),
+  bulkDeleteUsers: (ids: number[]) => api.post<{ deleted: number }>("/admin/users/bulk-delete", { ids }),
+  getListing: (id: number) => api.get<Listing>(`/admin/listings/${id}`),
+  updateListing: (
+    id: number,
+    body: Partial<{ title: string; description: string; price: number; location: string | null; status: string }>,
+  ) => api.patch(`/admin/listings/${id}`, body),
+  deleteListing: (id: number) => api.delete<{ id: number }>(`/admin/listings/${id}`),
+  bulkDeleteListings: (ids: number[]) => api.post<{ deleted: number }>("/admin/listings/bulk-delete", { ids }),
+  getBooking: (id: number) => api.get<AdminBookingDetail>(`/admin/bookings/${id}`),
+  updateBooking: (id: number, body: Partial<{ status: string; amount: number; note: string | null }>) => api.patch(`/admin/bookings/${id}`, body),
+  deleteBooking: (id: number) => api.delete<{ id: number }>(`/admin/bookings/${id}`),
+  bulkDeleteBookings: (ids: number[]) => api.post<{ deleted: number }>("/admin/bookings/bulk-delete", { ids }),
+  getPayment: (id: number) => api.get<AdminPaymentDetail>(`/admin/payments/${id}`),
+  updatePayment: (id: number, body: Partial<{ status: string; method: string }>) => api.patch(`/admin/payments/${id}`, body),
+  deletePayment: (id: number) => api.delete<{ id: number }>(`/admin/payments/${id}`),
+  bulkDeletePayments: (ids: number[]) => api.post<{ deleted: number }>("/admin/payments/bulk-delete", { ids }),
+  getCommission: (id: number) => api.get<AdminCommissionDetail>(`/admin/commissions/${id}`),
+  updateCommission: (id: number, body: Partial<{ rate: number; amount: number; sellerNet: number }>) => api.patch(`/admin/commissions/${id}`, body),
+  deleteCommission: (id: number) => api.delete<{ id: number }>(`/admin/commissions/${id}`),
+  bulkDeleteCommissions: (ids: number[]) => api.post<{ deleted: number }>("/admin/commissions/bulk-delete", { ids }),
   events: (params: Record<string, string | number | undefined> = {}) => {
     const query = new URLSearchParams();
     Object.entries(params).forEach(([key, value]) => {
@@ -520,6 +544,51 @@ export type AdminCommission = {
   sellerNet: number;
   createdAt: string;
 };
+
+export type AdminUserDetail = {
+  id: number;
+  name: string;
+  email: string;
+  phone: string | null;
+  city: string | null;
+  role: string;
+  status: string;
+  joined: string;
+  businessName: string | null;
+  isVerified: boolean | null;
+};
+
+export type AdminBookingDetail = {
+  id: number;
+  buyerId: number;
+  sellerId: number;
+  listingId: number | null;
+  eventId: number | null;
+  buyer?: string;
+  seller?: string | null;
+  service?: string | null;
+  event?: string | null;
+  amount: number;
+  status: string;
+  eventDate: string | null;
+  note: string | null;
+  paymentStatus: string;
+  createdAt: string;
+};
+
+export type AdminPaymentDetail = {
+  id: number;
+  bookingId: number;
+  buyer?: string;
+  seller?: string | null;
+  amount: number;
+  buyerFee: number;
+  method: string;
+  status: string;
+  createdAt: string;
+};
+
+export type AdminCommissionDetail = AdminCommission;
 
 export type AdminUser = {
   id: number;
