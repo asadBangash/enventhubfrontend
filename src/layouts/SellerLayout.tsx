@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router';
 import EventHubLogo from '../components/EventHubLogo';
 import Icon, { type IconName } from '../components/Icon';
+import { useAuth } from '../auth/AuthProvider';
 import { useSellerBranding } from '../hooks/useSellerBranding';
 import { sellerApi } from '../api/client';
 
@@ -22,7 +23,20 @@ const SIDEBAR_LINKS: { label: string; href: string; icon: IconName }[] = [
 export default function SellerLayout() {
   const loc = useLocation();
   const nav = useNavigate();
+  const { logout, user } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const handleLogout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      await logout();
+      nav('/login', { replace: true });
+    } finally {
+      setLoggingOut(false);
+    }
+  };
   const { businessName, initial } = useSellerBranding();
   const [verificationStatus, setVerificationStatus] = useState<string | null>(null);
 
@@ -80,13 +94,21 @@ export default function SellerLayout() {
           ))}
         </nav>
 
-        <div className="px-4 py-4 border-t border-white/10">
+        <div className="px-4 py-4 border-t border-white/10 space-y-2">
           <button
             type="button"
             onClick={() => nav('/')}
-            className="flex items-center gap-2 text-[#e0b66f] hover:text-white text-sm font-medium transition-colors"
+            className="flex items-center gap-2 text-[#e0b66f] hover:text-white text-sm font-medium transition-colors w-full"
           >
-            <Icon name="logout" className="size-4" /> Back to Website
+            <Icon name="location" className="size-4" /> Back to Website
+          </button>
+          <button
+            type="button"
+            disabled={loggingOut}
+            onClick={() => void handleLogout()}
+            className="flex items-center gap-2 text-red-300 hover:text-red-200 text-sm font-medium transition-colors w-full disabled:opacity-50"
+          >
+            <Icon name="logout" className="size-4" /> {loggingOut ? 'Signing out…' : 'Logout'}
           </button>
         </div>
       </aside>
@@ -102,6 +124,15 @@ export default function SellerLayout() {
           </button>
           <span className="text-[#0f1f3d] font-bold text-sm hidden sm:block">Provider Portal</span>
           <div className="flex items-center gap-3 ml-auto">
+            {user?.email && <span className="text-xs text-slate-500 hidden md:block truncate max-w-[12rem]">{user.email}</span>}
+            <button
+              type="button"
+              disabled={loggingOut}
+              onClick={() => void handleLogout()}
+              className="text-xs text-red-500 hover:text-red-700 font-medium disabled:opacity-50"
+            >
+              Logout
+            </button>
             <Link
               to="/seller/services/new"
               className="hidden sm:flex items-center gap-1.5 eh-btn-provider text-xs font-bold px-3 py-2 rounded-lg"
