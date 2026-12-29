@@ -5,12 +5,12 @@ import Icon from '../../components/Icon';
 import { apiAssetUrl, listingApi, publicSellerApi, type FeaturedProvider, type Listing } from '../../api/client';
 
 const CATEGORIES = [
-  { name: 'Weddings', img: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=700&h=500&fit=crop', count: '240+ providers', slug: 'wedding' },
-  { name: 'Birthdays', img: 'https://images.unsplash.com/photo-1527529482837-4698179dc6ce?w=700&h=500&fit=crop', count: '320+ providers', slug: 'birthday' },
-  { name: 'Corporate Events', img: 'https://images.unsplash.com/photo-1511578314322-379afb476865?w=700&h=500&fit=crop', count: '180+ providers', slug: 'corporate' },
-  { name: 'Conferences', img: 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=700&h=500&fit=crop', count: '150+ providers', slug: 'conference' },
-  { name: 'Catering', img: 'https://images.unsplash.com/photo-1555244162-803834f70033?w=700&h=500&fit=crop', count: '210+ providers', slug: 'catering' },
-  { name: 'Venues', img: 'https://images.unsplash.com/photo-1507504031003-b417219a0fde?w=700&h=500&fit=crop', count: '95+ providers', slug: 'venues' },
+  { name: 'Weddings', img: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=480&h=360&fit=crop&q=75&auto=format', count: '240+ providers', slug: 'wedding' },
+  { name: 'Birthdays', img: 'https://images.unsplash.com/photo-1527529482837-4698179dc6ce?w=480&h=360&fit=crop&q=75&auto=format', count: '320+ providers', slug: 'birthday' },
+  { name: 'Corporate Events', img: 'https://images.unsplash.com/photo-1511578314322-379afb476865?w=480&h=360&fit=crop&q=75&auto=format', count: '180+ providers', slug: 'corporate' },
+  { name: 'Conferences', img: 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=480&h=360&fit=crop&q=75&auto=format', count: '150+ providers', slug: 'conference' },
+  { name: 'Catering', img: 'https://images.unsplash.com/photo-1555244162-803834f70033?w=480&h=360&fit=crop&q=75&auto=format', count: '210+ providers', slug: 'catering' },
+  { name: 'Venues', img: 'https://images.unsplash.com/photo-1507504031003-b417219a0fde?w=480&h=360&fit=crop&q=75&auto=format', count: '95+ providers', slug: 'venues' },
 ];
 
 const HOW = [
@@ -97,7 +97,11 @@ export default function Home() {
     <div className="overflow-x-hidden">
       <section className="relative overflow-hidden eh-gradient-hero">
         <img
-          src="https://images.unsplash.com/photo-1723832348105-2e69f948135a?w=1800&h=1100&fit=crop&auto=format"
+          src="https://images.unsplash.com/photo-1723832348105-2e69f948135a?w=1280&h=800&fit=crop&q=75&auto=format"
+          fetchPriority="high"
+          decoding="async"
+          width="1280"
+          height="800"
           alt=""
           aria-hidden="true"
           className="hero-cinematic absolute inset-0 size-full object-cover object-center opacity-40"
@@ -199,7 +203,15 @@ export default function Home() {
                 onClick={() => nav(`/buyer/find-services?category=${cat.slug}`)}
                 className="relative h-44 sm:h-48 overflow-hidden rounded-2xl text-left hover:shadow-xl hover:-translate-y-1 transition-all duration-200 group shadow-md shadow-[#102c2a]/10"
               >
-                <img src={cat.img} alt={cat.name} className="absolute inset-0 size-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <img
+                  src={cat.img}
+                  alt={cat.name}
+                  loading="lazy"
+                  decoding="async"
+                  width="480"
+                  height="360"
+                  className="absolute inset-0 size-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#081B1A]/90 via-[#102C2A]/30 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-5">
                   <div className="font-bold text-white text-base sm:text-lg">{cat.name}</div>

@@ -1,0 +1,19 @@
+{
+  "name": "THE Event Hub API",
+  "version": "1.0.0",
+  "description": "REST API for THE Event Hub marketplace — events, listings, bookings, and payments.",
+  "endpoints": [
+    {
+      "url": "https://eventhubbackend.ayelectronicss.com/api",
+      "transport": "http"
+    }
+  ],
+  "capabilities": {
+    "tools": false,
+    "resources": false,
+    "prompts": false
+  },
+  "contact": {
+    "email": "mailto:support@ayelectronicss.com"
+  }
+}

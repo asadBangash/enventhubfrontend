@@ -16,11 +16,15 @@ export default function Contact() {
             <div className="space-y-5 text-sm">
               <p>
                 <span className="block text-[#e0b66f] text-xs font-semibold mb-1">Email</span>
-                support@eventhub.pk
+                <a href="mailto:support@ayelectronicss.com" className="hover:text-white transition-colors">
+                  support@ayelectronicss.com
+                </a>
               </p>
               <p>
                 <span className="block text-[#e0b66f] text-xs font-semibold mb-1">Phone</span>
-                +92 300 123 4567
+                <a href="tel:+923001234567" className="hover:text-white transition-colors">
+                  +92 300 123 4567
+                </a>
               </p>
               <p>
                 <span className="block text-[#e0b66f] text-xs font-semibold mb-1">Location</span>

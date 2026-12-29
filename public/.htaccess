@@ -1,9 +1,44 @@
-# SPA fallback: send unknown paths to index.html (fixes refresh on /login, /buyer, etc.)
+# Long cache for hashed build assets and static media
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set Link "</llms.txt>; rel=\"describedby\"" env=!REDIRECT_LINK
+</IfModule>
+
+# SPA routing, real 404 for unknown top-level paths, and static files
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
   RewriteRule ^index\.html$ - [L]
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule . /index.html [L]
+
+  # Existing files and directories (robots.txt, sitemap.xml, llms.txt, assets/, etc.)
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Unknown single-segment paths → 404 (agents and crawlers expect a real status)
+  RewriteCond %{REQUEST_URI} ^/[^/]+/?$
+  RewriteCond %{REQUEST_URI} !^/(login|signup|services|about|contact|help|how-it-works|privacy|terms|admin|buyer|seller|forgot-password|reset-password)/?$ [NC]
+  RewriteRule ^ /404.html [R=404,L]
+
+  # App areas with client-side routing
+  RewriteRule ^(buyer|seller|admin|signup)(/|$) /index.html [L]
+
+  # Public marketing pages
+  RewriteRule ^(login|signup|services|about|contact|help|how-it-works|privacy|terms|forgot-password|reset-password)(/|$) /index.html [L]
+
+  # Homepage and trailing paths
+  RewriteRule ^$ /index.html [L]
+
+  # Everything else unknown → 404
+  RewriteRule ^ /404.html [R=404,L]
 </IfModule>

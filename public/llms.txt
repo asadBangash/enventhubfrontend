@@ -1,0 +1,24 @@
+# THE Event Hub
+
+> Marketplace to plan events, discover verified service providers, request quotes, and pay securely in Pakistan.
+
+## Product
+
+- [Home](https://eventhubfrontend.ayelectronicss.com/): Discover categories, featured services, and top providers.
+- [Services](https://eventhubfrontend.ayelectronicss.com/services): Browse listings for weddings, corporate events, catering, venues, and more.
+- [How it works](https://eventhubfrontend.ayelectronicss.com/how-it-works): Four-step flow from event brief to secure booking.
+
+## Company
+
+- [About](https://eventhubfrontend.ayelectronicss.com/about): Mission, marketplace model, and trust principles.
+- [Contact](https://eventhubfrontend.ayelectronicss.com/contact): Support email, phone, and hours.
+- [Help center](https://eventhubfrontend.ayelectronicss.com/help): FAQs and support entry points.
+
+## Legal
+
+- [Privacy policy](https://eventhubfrontend.ayelectronicss.com/privacy)
+- [Terms and conditions](https://eventhubfrontend.ayelectronicss.com/terms)
+
+## API
+
+- Backend REST API base: `https://eventhubbackend.ayelectronicss.com/api`

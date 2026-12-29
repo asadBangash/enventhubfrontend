@@ -1,0 +1,26 @@
+# THE Event Hub — eventhubfrontend.ayelectronicss.com
+User-agent: *
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+# Hostinger agent-readiness: declare how content may be used (search yes, model training no).
+Content-Signal: search=yes, ai-train=no
+
+Sitemap: https://eventhubfrontend.ayelectronicss.com/sitemap.xml
