@@ -12,8 +12,6 @@ const SERVICES_LIST = [
   { id: 'sound', label: 'Sound & AV', icon: '🎙️' },
   { id: 'lighting', label: 'Lighting', icon: '💡' },
   { id: 'decoration', label: 'Decoration', icon: '🌸' },
-  { id: 'transportation', label: 'Transportation', icon: '🚌' },
-  { id: 'security', label: 'Security', icon: '🔐' },
   { id: 'branding', label: 'Branding', icon: '🎨' },
 ];
 

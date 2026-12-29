@@ -2,6 +2,7 @@ import { useNavigate, useParams } from 'react-router';
 import { useEffect, useRef, useState } from 'react';
 import ServiceImageUpload, { uploadPendingListingImages, type PendingServiceImage } from '../../components/ServiceImageUpload';
 import { categoryApi, listingApi, type Listing, type ListingImage } from '../../api/client';
+import { filterAvailableServiceCategories } from '../../constants/serviceCategories';
 
 const FIELDS = ['Service Name', 'Starting Price', 'Location', 'Service Area', 'Availability'];
 
@@ -29,7 +30,10 @@ export default function ServiceForm() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    categoryApi.list().then(setCategories).catch((err) => setError(err instanceof Error ? err.message : 'Could not load categories.'));
+    categoryApi
+      .list()
+      .then((items) => setCategories(filterAvailableServiceCategories(items)))
+      .catch((err) => setError(err instanceof Error ? err.message : 'Could not load categories.'));
   }, []);
 
   useEffect(() => {

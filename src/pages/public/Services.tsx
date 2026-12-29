@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import StarRating from '../../components/StarRating';
 import { apiAssetUrl, categoryApi, listingApi, type Listing } from '../../api/client';
+import { filterAvailableServiceCategories, isAvailableServiceCategory } from '../../constants/serviceCategories';
 
 export default function PublicServices() {
   const [searchParams] = useSearchParams();
@@ -24,11 +25,14 @@ export default function PublicServices() {
         location: location || undefined,
         categoryId: selectedCategory === 'All Services' ? undefined : category?.id,
       })
-      .then((page) => setListings(page.items))
+      .then((page) => setListings(page.items.filter((item) => isAvailableServiceCategory(item.category))))
       .catch((err) => setError(err instanceof Error ? err.message : 'Could not load services.'));
   };
   useEffect(() => {
-    categoryApi.list().then(setCategories).catch(() => setCategories([]));
+    categoryApi
+      .list()
+      .then((items) => setCategories(filterAvailableServiceCategories(items)))
+      .catch(() => setCategories([]));
   }, []);
   useEffect(() => {
     load();

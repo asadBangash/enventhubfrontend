@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import ImageFilePicker from '../../components/ImageFilePicker';
 import { apiAssetUrl, categoryApi, listingApi, sellerApi, type Listing } from '../../api/client';
+import { filterAvailableServiceCategories } from '../../constants/serviceCategories';
 import { useAuth } from '../../auth/AuthProvider';
 
 const CITIES = ['Lahore', 'Karachi', 'Islamabad', 'Peshawar', 'Quetta', 'Faisalabad', 'Multan', 'Rawalpindi'];
@@ -86,7 +87,7 @@ export default function BusinessProfile() {
         setIsVerified(Boolean(profile.isVerified));
         setLogoUrl(profile.logoUrl ?? null);
         setCoverUrl(profile.coverUrl ?? null);
-        setCategories(cats);
+        setCategories(filterAvailableServiceCategories(cats));
         setPortfolio(portfolioItems);
         setServices(listingPage.items);
         setStats({

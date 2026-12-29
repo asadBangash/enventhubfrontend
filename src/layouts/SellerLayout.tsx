@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router';
 import EventHubLogo from '../components/EventHubLogo';
 import Icon, { type IconName } from '../components/Icon';
+import LogoutButton from '../components/LogoutButton';
 import { useAuth } from '../auth/AuthProvider';
 import { useSellerBranding } from '../hooks/useSellerBranding';
 import { sellerApi } from '../api/client';
@@ -102,14 +103,12 @@ export default function SellerLayout() {
           >
             <Icon name="location" className="size-4" /> Back to Website
           </button>
-          <button
-            type="button"
+          <LogoutButton
+            variant="sidebar"
             disabled={loggingOut}
+            loading={loggingOut}
             onClick={() => void handleLogout()}
-            className="flex items-center gap-2 text-red-300 hover:text-red-200 text-sm font-medium transition-colors w-full disabled:opacity-50"
-          >
-            <Icon name="logout" className="size-4" /> {loggingOut ? 'Signing out…' : 'Logout'}
-          </button>
+          />
         </div>
       </aside>
 
@@ -125,14 +124,7 @@ export default function SellerLayout() {
           <span className="text-[#0f1f3d] font-bold text-sm hidden sm:block">Provider Portal</span>
           <div className="flex items-center gap-3 ml-auto">
             {user?.email && <span className="text-xs text-slate-500 hidden md:block truncate max-w-[12rem]">{user.email}</span>}
-            <button
-              type="button"
-              disabled={loggingOut}
-              onClick={() => void handleLogout()}
-              className="text-xs text-red-500 hover:text-red-700 font-medium disabled:opacity-50"
-            >
-              Logout
-            </button>
+            <LogoutButton disabled={loggingOut} loading={loggingOut} onClick={() => void handleLogout()} />
             <Link
               to="/seller/services/new"
               className="hidden sm:flex items-center gap-1.5 eh-btn-provider text-xs font-bold px-3 py-2 rounded-lg"

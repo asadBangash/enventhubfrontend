@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router';
 import EventHubLogo from '../components/EventHubLogo';
 import Icon, { type IconName } from '../components/Icon';
+import LogoutButton from '../components/LogoutButton';
 import { useAuth } from '../auth/AuthProvider';
 
 const SIDEBAR_LINKS: { label: string; href: string; icon: IconName }[] = [
@@ -87,14 +88,12 @@ export default function BuyerLayout() {
           >
             <Icon name="location" className="size-4" /> Back to Website
           </button>
-          <button
-            type="button"
+          <LogoutButton
+            variant="sidebar"
             disabled={loggingOut}
+            loading={loggingOut}
             onClick={() => void handleLogout()}
-            className="flex items-center gap-2 text-red-300 hover:text-red-200 text-sm font-medium transition-colors w-full disabled:opacity-50"
-          >
-            <Icon name="logout" className="size-4" /> {loggingOut ? 'Signing out…' : 'Logout'}
-          </button>
+          />
         </div>
       </aside>
 
@@ -115,14 +114,7 @@ export default function BuyerLayout() {
           </div>
           <div className="flex items-center gap-3 ml-auto">
             {user?.email && <span className="text-xs text-slate-500 hidden md:block truncate max-w-[12rem]">{user.email}</span>}
-            <button
-              type="button"
-              disabled={loggingOut}
-              onClick={() => void handleLogout()}
-              className="text-xs text-red-500 hover:text-red-700 font-medium disabled:opacity-50"
-            >
-              Logout
-            </button>
+            <LogoutButton disabled={loggingOut} loading={loggingOut} onClick={() => void handleLogout()} />
             <button onClick={() => nav('/buyer/notifications')} className="relative p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
               <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" />

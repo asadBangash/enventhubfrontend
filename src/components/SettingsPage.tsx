@@ -1,9 +1,15 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router';
+import { useAuth } from '../auth/AuthProvider';
+import LogoutButton from './LogoutButton';
 
 type Group = { title: string; fields: string[] };
 
 export default function SettingsPage({ title, groups, accent = 'blue' }: { title: string; groups: Group[]; accent?: 'blue' | 'emerald' | 'violet' }) {
+  const nav = useNavigate();
+  const { logout } = useAuth();
   const [saved, setSaved] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const ring = accent === 'emerald' ? 'focus:ring-emerald-500' : accent === 'violet' ? 'focus:ring-violet-500' : 'focus:ring-[#c89445]';
   const button = accent === 'emerald' ? 'bg-emerald-500 hover:bg-emerald-600' : accent === 'violet' ? 'bg-violet-600 hover:bg-violet-700' : 'bg-[#c89445] hover:bg-[#b27c32]';
   return (
@@ -35,7 +41,17 @@ export default function SettingsPage({ title, groups, accent = 'blue' }: { title
       ))}
       <div className="flex flex-wrap gap-3">
         <button onClick={() => { setSaved(true); setTimeout(() => setSaved(false), 2500); }} className={`${button} text-white font-bold px-6 py-3 rounded-xl text-sm`}>Save Changes</button>
-        <button className="border border-slate-200 text-slate-700 font-bold px-6 py-3 rounded-xl text-sm">Logout</button>
+        <LogoutButton
+          className="!px-6 !py-3 !text-sm"
+          disabled={loggingOut}
+          loading={loggingOut}
+          onClick={() => {
+            setLoggingOut(true);
+            void logout()
+              .then(() => nav('/login', { replace: true }))
+              .finally(() => setLoggingOut(false));
+          }}
+        />
         <button className="border border-red-200 text-red-600 font-bold px-6 py-3 rounded-xl text-sm">Delete Account</button>
       </div>
     </div>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../../auth/AuthProvider';
 import { categoryApi, sellerApi } from '../../api/client';
+import { filterAvailableServiceCategories } from '../../constants/serviceCategories';
 import ImageFilePicker from '../../components/ImageFilePicker';
 import EventHubLogo from '../../components/EventHubLogo';
 
@@ -36,7 +37,10 @@ export default function ProviderSignup() {
   });
 
   useEffect(() => {
-    categoryApi.list().then(setCategories).catch(() => setCategories([]));
+    categoryApi
+      .list()
+      .then((items) => setCategories(filterAvailableServiceCategories(items)))
+      .catch(() => setCategories([]));
   }, []);
   const set = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setForm((current) => ({ ...current, [key]: event.target.value }));
   const [step, setStep] = useState(0);

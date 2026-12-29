@@ -230,8 +230,8 @@ export default function Home() {
               <SectionEyebrow>Top Rated</SectionEyebrow>
               <SectionTitle>Featured Services</SectionTitle>
             </div>
-            <Link to="/services" className="text-[#a56f27] font-semibold text-sm hover:underline shrink-0">
-              View all →
+            <Link to="/services" className="eh-btn-secondary shrink-0 px-5 py-2.5 text-sm font-bold">
+              View All Services
             </Link>
           </div>
           {featuredServices.length === 0 ? (
@@ -289,6 +289,11 @@ export default function Home() {
               })}
             </div>
           )}
+          <div className="mt-10 flex justify-center sm:hidden">
+            <Link to="/services" className="eh-btn-secondary px-6 py-3 text-sm font-bold">
+              View All Services
+            </Link>
+          </div>
         </div>
       </section>
 

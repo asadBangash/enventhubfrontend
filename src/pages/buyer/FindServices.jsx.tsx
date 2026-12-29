@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import StarRating from '../../components/StarRating';
 import { apiAssetUrl, categoryApi, listingApi, type Listing } from '../../api/client';
+import { filterAvailableServiceCategories, isAvailableServiceCategory } from '../../constants/serviceCategories';
 
 export default function FindServices() {
   const nav = useNavigate();
@@ -11,12 +12,18 @@ export default function FindServices() {
   const [categories, setCategories] = useState<Array<{ id: number; name: string; slug: string }>>([]);
   const [listings, setListings] = useState<Listing[]>([]);
   const [error, setError] = useState('');
-  useEffect(() => { categoryApi.list().then(setCategories).catch(() => setCategories([])); }, []);
+  useEffect(() => {
+    categoryApi
+      .list()
+      .then((items) => setCategories(filterAvailableServiceCategories(items)))
+      .catch(() => setCategories([]));
+  }, []);
   useEffect(() => {
     setError('');
     const category = categories.find((item) => item.name.toLowerCase() === cat.toLowerCase() || item.slug === cat.toLowerCase());
     listingApi.list({ pageSize: 100, categoryId: cat === 'All' ? undefined : category?.id, location: location || undefined })
-      .then((page) => setListings(page.items)).catch((err) => setError(err instanceof Error ? err.message : 'Could not load services.'));
+      .then((page) => setListings(page.items.filter((item) => isAvailableServiceCategory(item.category))))
+      .catch((err) => setError(err instanceof Error ? err.message : 'Could not load services.'));
   }, [cat, location, categories]);
   const cards = listings.map((item) => ({
     id: item.id,

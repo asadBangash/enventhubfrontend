@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router';
 import EventHubLogo from '../components/EventHubLogo';
 import Icon, { type IconName } from '../components/Icon';
+import LogoutButton from '../components/LogoutButton';
+import { useAuth } from '../auth/AuthProvider';
 
 const SIDEBAR_LINKS: { label: string; href: string; icon: IconName }[] = [
   { label: 'Dashboard', href: '/admin', icon: 'dashboard' },
@@ -23,7 +25,20 @@ const SIDEBAR_LINKS: { label: string; href: string; icon: IconName }[] = [
 export default function AdminLayout() {
   const loc = useLocation();
   const nav = useNavigate();
+  const { logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const handleLogout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      await logout();
+      nav('/admin/login', { replace: true });
+    } finally {
+      setLoggingOut(false);
+    }
+  };
 
   const active = (href: string) =>
     href === '/admin' ? loc.pathname === '/admin' : loc.pathname.startsWith(href);
@@ -65,10 +80,20 @@ export default function AdminLayout() {
           ))}
         </nav>
 
-        <div className="px-4 py-4 border-t border-white/10">
-          <button onClick={() => nav('/')} className="flex items-center gap-2 text-slate-400 hover:text-white text-sm font-medium transition-colors">
-            <Icon name="logout" className="size-4" /> Back to Website
+        <div className="px-4 py-4 border-t border-white/10 space-y-2">
+          <button
+            type="button"
+            onClick={() => nav('/')}
+            className="flex w-full items-center gap-2 text-slate-400 hover:text-white text-sm font-medium transition-colors"
+          >
+            <Icon name="location" className="size-4" /> Back to Website
           </button>
+          <LogoutButton
+            variant="sidebar"
+            disabled={loggingOut}
+            loading={loggingOut}
+            onClick={() => void handleLogout()}
+          />
         </div>
       </aside>
 
@@ -84,7 +109,7 @@ export default function AdminLayout() {
           <span className="text-slate-700 font-bold text-sm hidden sm:block">Admin Panel</span>
           <div className="ml-auto flex items-center gap-2">
             <span className="text-xs text-slate-500 hidden sm:block">admin@eventhub.pk</span>
-            <button onClick={() => nav('/admin/login')} className="text-xs text-red-500 hover:text-red-700 font-medium">Logout</button>
+            <LogoutButton disabled={loggingOut} loading={loggingOut} onClick={() => void handleLogout()} />
           </div>
         </header>
         <main className="flex-1 p-4 sm:p-8">
